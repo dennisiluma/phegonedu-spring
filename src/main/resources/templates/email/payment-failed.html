@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Failed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #dc3545; /* Red for failure */
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        p {
+            margin-bottom: 10px;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #007bff; /* Blue for emphasis */
+        }
+        .course-list {
+            list-style: none;
+            padding: 0;
+            border-top: 1px solid #eee;
+            margin-top: 20px;
+        }
+        .course-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .course-list li:last-child {
+            border-bottom: none;
+        }
+        .button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 10px 15px;
+            background-color: #dc3545; /* Red button for support */
+            color: #ffffff;
+            text-align: center;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.8em;
+            color: #777;
+        }
+        .footer a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Payment Failed!</h1>
+    <p>Dear <span class="highlight" th:text="${name}"></span>,</p>
+    <p th:text="${messageDetail}"></p>
+
+    <p>Your Transaction ID: <span class="highlight" th:text="${transactionId}"></span></p>
+
+    <ul class="course-list">
+        <li th:each="course : ${courses}">
+            <span th:text="${course.title}">Course Title</span>
+            <span th:if="${course.amountExpected != null}"
+                  th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(course.amountExpected, 0, 'COMMA', 2, 'POINT')}"></span>
+        </li>
+    </ul>
+
+    <p>Please review your payment details or try again.</p>
+    <p>If you require further assistance, please contact our support team.</p>
+    <a href="mailto:support@phegon.com" class="button">Contact Support</a>
+
+    <!--    <p><strong>The Phegon Team</strong></p>-->
+</div>
+
+<div class="footer">
+    <p>© <span th:text="${#temporals.year(T(java.time.LocalDateTime).now())}"></span> Phegon. All rights reserved.
+    </p>
+    <p>
+        <a href="https://phegon.com/privacy">Privacy Policy</a> |
+        <a href="https://phegon.com/terms">Terms of Service</a>
+    </p>
+</div>
+</body>
+</html>

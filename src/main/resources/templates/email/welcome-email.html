@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to Phegon</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #4a6baf; padding: 20px; text-align: center; }
+        .header img { max-width: 150px; }
+        .content { padding: 30px; background-color: #f9f9f9; }
+        .button { display: inline-block; padding: 12px 24px; background-color: #4a6baf;
+                 color: white !important; text-decoration: none; border-radius: 4px;
+                 font-weight: bold; margin: 15px 0; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #777; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <!--        <img src="https://your-logo-url.png" alt="Phegon Logo">-->
+        <h1 style="color: white; margin-top: 10px;">Welcome to Phegon!</h1>
+    </div>
+
+    <div class="content">
+        <h2 th:text="'Hello, ' + ${name} + '!'"></h2>
+        <p>We're excited to have you on board!</p>
+        <p>Your learning journey starts here. Explore our wide range of courses designed to help you grow your skills.</p>
+
+        <a th:href="@{https://phegon.com/courses}" class="button">Browse Courses</a>
+
+        <p>If you have any questions, feel free to reply to this email or contact our support team.</p>
+        <p>Happy learning!</p>
+        <p><strong>The Phegon Team</strong></p>
+    </div>
+
+    <div class="footer">
+        <p>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> Phegon. All rights reserved.</p>
+        <p>
+            <a href="https://phegon.com/privacy">Privacy Policy</a> |
+            <a href="https://phegon.com/terms">Terms of Service</a>
+        </p>
+    </div>
+
+</div>
+</body>
+</html>
