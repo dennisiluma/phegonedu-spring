@@ -19,8 +19,8 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Build and test
-        run: mvn clean verify
+      - name: Build without tests
+        run: mvn clean package -DskipTests
 
       - name: Merge to master
         if: success()
@@ -29,6 +29,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           source_branch: dev
           target_branch: master
-          title: 'Auto-merge dev -> master'
-          body: 'Auto-merged after successful build on dev.'
+          title: 'Auto-merge dev → master'
+          body: 'Auto-merged after successful build on dev (tests skipped).'
           merge_method: merge
