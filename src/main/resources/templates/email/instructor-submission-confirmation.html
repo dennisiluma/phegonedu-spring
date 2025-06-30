@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Course is Under Review</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.6;
+            color: #2d2f31;
+            margin: 0;
+            padding: 0;
+            background-color: #f7f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header {
+            background-color: #5624d0;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            margin: 10px 0 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .course-card {
+            background: #f9f9f9;
+            border-left: 4px solid #5624d0;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .course-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d2f31;
+            margin-bottom: 5px;
+        }
+        .timeline {
+            margin: 30px 0;
+            position: relative;
+        }
+        .timeline-step {
+            display: flex;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+        .step-number {
+            background: #5624d0;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .step-content {
+            flex-grow: 1;
+        }
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .step-desc {
+            color: #6a6f73;
+            font-size: 14px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #5624d0;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 15px 0;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #6a6f73;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+<!--        <img src="https://yourplatform.com/logo.png" alt="Your Platform Logo" width="120">-->
+        <h1>Course Submitted for Review</h1>
+    </div>
+
+    <div class="content">
+        <h2 th:text="'Hello, ' + ${instructorName} + '!'"></h2>
+        <p>Thank you for submitting your course for review. Our team will carefully evaluate it to ensure it meets our
+            quality standards.</p>
+
+        <div class="course-card">
+            <div class="course-title" th:text="${courseTitle}"></div>
+            <p>Submission Date: <span th:text="${T(java.time.format.DateTimeFormatter).ofPattern('MMMM dd,yyyy').format(submissionDate)}"></span></p>
+
+        </div>
+
+        <div class="timeline">
+            <h3>What happens next?</h3>
+
+            <div class="timeline-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Quality Review</div>
+                    <div class="step-desc">Our team will review all course content including videos, exercises, and
+                        descriptions.
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Feedback Period</div>
+                    <div class="step-desc">If we need any changes, we'll send you specific feedback within 3 business
+                        days.
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Approval & Publishing</div>
+                    <div class="step-desc">Once approved, your course will go live and be available to students
+                        worldwide!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p>In the meantime, you can:</p>
+        <a th:href="${dashboardLink}" class="button">View Your Instructor Dashboard</a>
+
+        <p>We appreciate your contribution to our learning community!</p>
+        <p><strong>The Course Review Team</strong></p>
+    </div>
+
+    <div class="footer">
+        <p>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> Your Platform. All rights reserved.
+        </p>
+        <p>
+            <a href="https://yourplatform.com/privacy" style="color: #5624d0;">Privacy Policy</a> |
+            <a href="https://yourplatform.com/terms" style="color: #5624d0;">Terms of Service</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

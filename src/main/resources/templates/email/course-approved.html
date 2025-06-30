@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: 'Arial', sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #667eea; padding: 20px; text-align: center; }
+        .header img { max-width: 150px; }
+        .content { padding: 30px; background-color: #f7f9fa; }
+        .button {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4a5bc5;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #777; }
+        .course-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            background-color: white;
+        }
+        .course-title { font-size: 18px; font-weight: bold; color: #5624d0; margin-bottom: 10px; }
+        .instructor { color: #6a6f73; margin-bottom: 15px; }
+        .action-buttons { margin-top: 20px; }
+        .reject-btn {
+            background-color: #f2f2f2;
+            color: #2d2f31 !important;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1 style="color: white;">Course Approved!</h1>
+    </div>
+
+    <div class="content">
+        <h2 th:text="'Congratulations, ' + ${instructorName} + '!'"></h2>
+        <p>Your course <strong th:text="${courseTitle}"></strong> has been approved and is now live on our platform.</p>
+
+        <div class="course-card">
+            <p>Students can now enroll in your course.</p>
+            <a th:href="${courseLink}" class="button">View Course</a>
+        </div>
+
+        <p>You can track your course performance in your instructor dashboard.</p>
+        <p><strong>The Course Review Team</strong></p>
+    </div>
+</div>
+</body>
+</html>
