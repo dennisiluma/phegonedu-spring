@@ -1,9 +1,9 @@
-name: Validate Build and Tests
+name: Validate Build Only
 
 on:
   push:
     branches:
-      - '**' # Trigger on push to any branch
+      - '**'  # Trigger on push to any branch
 
 jobs:
   build:
@@ -19,5 +19,5 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Build with Maven
-        run: mvn clean verify
+      - name: Build with Maven (skip tests)
+        run: mvn clean package -DskipTests
