@@ -38,7 +38,7 @@ public class SecurityFilter {
                     .cors(Customizer.withDefaults())
                     .exceptionHandling(ex ->
                             ex.accessDeniedHandler(customAccessDenialHandler).authenticationEntryPoint(customAuthenticationEntryPoint))
-                    .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/api/categories/**", "/api/courses/**", "/api/sections/**", "/api/lectures/**", "/api/reviews/**", "/api/payments/**", "/api/users/public/**", "/api/health/**").permitAll()
+                    .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/api/categories/**", "/api/courses/**", "/api/sections/**", "/api/lectures/**", "/api/reviews/**", "/api/payments/**", "/api/users/public/**", "/api/health/**", "/api/contact/**").permitAll()
 //                            .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/swagger-ui.html", "/api/categories", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                             .anyRequest().authenticated())
                     .sessionManagement(mag -> mag.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
