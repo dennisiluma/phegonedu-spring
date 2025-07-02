@@ -1,9 +1,12 @@
 name: Validate Build Only
 
 on:
+  push:
+    branches:
+      - '**' # Triggers on push to any branch
   pull_request:
     branches:
-      - '**'
+      - '**' # Triggers on pull requests targeting any branch
 
 jobs:
   build:
