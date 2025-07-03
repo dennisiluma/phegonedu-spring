@@ -26,7 +26,7 @@ public interface CouponRepository extends JpaRepository<Coupon, Long> {
     Optional<Coupon> findByCodeAndApplicableCourse(String code, Course applicableCourse);
 
 
-    @Query("SELECT NEW com.phegonedu.course.dto.CouponSalesSummary(" +
+    @Query("SELECT NEW com.phegon.course.dto.CouponSalesSummary(" +
             "c.code, " +                                                                               // String
             "c.applicableCourse.title, " +                                                             // String
             "c.discountPercentage, " +                                                                 // BigDecimal (already BigDecimal in entity, no cast needed)
