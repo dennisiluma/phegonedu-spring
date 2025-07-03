@@ -8,11 +8,11 @@
         <version>3.4.2</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.phegonedu</groupId>
-    <artifactId>phegonedu</artifactId>
+    <groupId>com.phegon</groupId>
+    <artifactId>phegon</artifactId>
     <version>1</version>
-    <name>phegonedu</name>
-    <description>PhegonEdu</description>
+    <name>phegon</name>
+    <description>phegon</description>
     <url/>
     <licenses>
         <license/>
