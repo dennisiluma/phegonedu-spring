@@ -1,5 +1,8 @@
 FROM eclipse-temurin:21-jdk-alpine
 WORKDIR /app
-COPY target/*.jar app.jar
+# Optional: allow overriding jar file at build time
+ARG JAR_FILE=target/*.jar
+COPY ${JAR_FILE} app.jar
 EXPOSE 8085
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Run the jar
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
