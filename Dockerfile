@@ -63,15 +63,14 @@
 
 
 
-
-
 # Stage 1: Build the application
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:21-jdk-jammy AS builder # Changed from alpine to jammy
 
 WORKDIR /app
 
-# Install Maven
-RUN apk add --no-cache maven
+# Install Maven (apt for Debian/Ubuntu)
+# Add --no-install-recommends to keep image size down
+RUN apt-get update && apt-get install -y --no-install-recommends maven && rm -rf /var/lib/apt/lists/*
 
 # Copy the Maven build files (pom.xml) first to leverage Docker cache
 COPY pom.xml .
@@ -86,22 +85,12 @@ COPY src ./src
 RUN mvn clean package -Dmaven.test.skip=true
 
 # Stage 2: Create the final production image
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-jammy # Changed from alpine to jammy
 
 WORKDIR /app
 
-# Install glibc and its dependencies
-# You need to add the community repository for glibc-compat
-RUN apk add --no-cache \
-    'glibc>=2.34' \
-    'glibc-bin>=2.34' \
-    'glibc-i18n>=2.34' \
-    'libstdc++' # Keep this as it's still needed by the C++ parts
-
-# Set up glibc compatibility layer
-ENV LD_LIBRARY_PATH=/usr/glibc-compat/lib:/usr/glibc-compat/usr/lib:$LD_LIBRARY_PATH
-# Alternatively, use this if the above doesn't work consistently:
-# RUN /usr/glibc-compat/bin/localedef -i en_US -f UTF-8 en_US.UTF-8
+# No need to install libstdc++ or glibc compatibility, they are included by default
+# in glibc-based distributions like Ubuntu/Debian (Jammy Jellyfish).
 
 # Copy the JAR from the 'builder' stage
 COPY --from=builder /app/target/*.jar app.jar
