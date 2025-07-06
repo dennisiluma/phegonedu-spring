@@ -492,8 +492,8 @@ public class CourseServiceImpl implements CourseService {
         Map<String, Object> adminTemplateVars = new HashMap<>();
         adminTemplateVars.put("courseTitle", course.getTitle());
         adminTemplateVars.put("instructorName", course.getInstructorName());
-        adminTemplateVars.put("reviewLink", baseUrl + "/admin/courses/review/" + courseId);
-        adminTemplateVars.put("dashboardLink", baseUrl + "/admin/dashboard");
+        adminTemplateVars.put("reviewLink", baseUrl + "/admin/course-reviews" + courseId);
+        adminTemplateVars.put("dashboardLink", baseUrl + "/instructor/courses");
 
         NotificationDTO adminNotification = NotificationDTO.builder()
                 .recipient(submittedCourseEmail)
@@ -509,7 +509,7 @@ public class CourseServiceImpl implements CourseService {
         instructorTemplateVars.put("instructorName", course.getInstructorName());
         instructorTemplateVars.put("courseTitle", course.getTitle());
         instructorTemplateVars.put("submissionDate", LocalDateTime.now());
-        instructorTemplateVars.put("dashboardLink", baseUrl + "/instructor/dashboard");
+        instructorTemplateVars.put("dashboardLink", baseUrl + "/instructor/courses");
 
         NotificationDTO instructorNotification = NotificationDTO.builder()
                 .recipient(course.getInstructor().getEmail())
