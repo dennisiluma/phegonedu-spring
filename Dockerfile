@@ -12,50 +12,90 @@
 
 
 
-# Stage 1: Build the application
+
+
+# ================================
+# Stage 1: Build the Spring Boot app
+# ================================
 FROM eclipse-temurin:21-jdk-alpine AS builder
 
+# Set working directory
 WORKDIR /app
 
 # Install Maven
 RUN apk add --no-cache maven
 
-# Copy the Maven build files (pom.xml) first to leverage Docker cache
-# This layer will be cached if only pom.xml changes
+# Copy only the Maven build file first to leverage Docker layer caching
 COPY pom.xml .
 
-# Download dependencies - separate step to cache dependencies
-# This step will only run if pom.xml changes
+# Pre-fetch dependencies
 RUN mvn dependency:go-offline -B
 
-# Copy source code.
+# Copy the application source code
 COPY src ./src
 
-# Build the Spring Boot application
-# This will use the already downloaded dependencies
-RUN mvn clean package -Dmaven.test.skip=true
+# Build the Spring Boot app, skipping tests
+RUN mvn clean package -DskipTests
 
-# --- Optimize for space in the builder stage ---
-# Delete Maven cache to free up space within the builder stage before packaging
-RUN rm -rf /root/.m2
-
-# Remove target directory contents that aren't the final JAR (optional but good)
-# Be careful with this, ensure your jar name matches
-RUN find /app/target -maxdepth 1 ! -name '*.jar' -delete
-# OR if you have only one jar and it's large:
-# RUN ls /app/target/
-# RUN mv /app/target/your-large-app.jar /app/app.jar # rename before final copy
-
-# Stage 2: Create the final production image
+# ================================
+# Stage 2: Production runtime image
+# ================================
 FROM eclipse-temurin:21-jre-alpine
 
+# Set working directory
 WORKDIR /app
 
-# Copy the JAR from the 'builder' stage
+# Install any required runtime libraries (optional)
+# For example: libstdc++ is sometimes needed if your app uses native libraries
+RUN apk add --no-cache libstdc++
+
+# Copy the built JAR from the builder stage
 COPY --from=builder /app/target/*.jar app.jar
 
+# Expose the application port (adjust to your app’s port)
 EXPOSE 8085
 
-# Run the jar
-ENTRYPOINT ["java","-jar","app.jar"]
+# Set the default command
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+
+
+
+#
+# # Stage 1: Build the application
+# FROM eclipse-temurin:21-jdk-alpine AS builder
+#
+# WORKDIR /app
+#
+# # Install Maven
+# RUN apk add --no-cache maven
+#
+# # Copy the Maven build files (pom.xml) first to leverage Docker cache
+# COPY pom.xml .
+#
+# # Download dependencies - separate step to cache dependencies
+# RUN mvn dependency:go-offline -B
+#
+# # Copy source code.
+# COPY src ./src
+#
+# # Build the Spring Boot application
+# RUN mvn clean package -Dmaven.test.skip=true
+#
+# # Stage 2: Create the final production image
+# FROM eclipse-temurin:21-jre-alpine
+#
+# WORKDIR /app
+#
+# # IMPORTANT: Add this line to install the C++ standard library
+# # This is crucial for bytedeco's native FFmpeg libraries
+# RUN apk add --no-cache libstdc++
+#
+# # Copy the JAR from the 'builder' stage
+# COPY --from=builder /app/target/*.jar app.jar
+#
+# EXPOSE 8085
+#
+# # Run the jar
+# ENTRYPOINT ["java","-jar","app.jar"]
 
