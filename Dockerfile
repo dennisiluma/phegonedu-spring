@@ -63,8 +63,11 @@
 
 
 
+
+
 # Stage 1: Build the application
-FROM eclipse-temurin:21-jdk-jammy AS builder # Changed from alpine to jammy
+# Changed from alpine to jammy
+FROM eclipse-temurin:21-jdk-jammy AS builder
 
 WORKDIR /app
 
@@ -85,7 +88,8 @@ COPY src ./src
 RUN mvn clean package -Dmaven.test.skip=true
 
 # Stage 2: Create the final production image
-FROM eclipse-temurin:21-jre-jammy # Changed from alpine to jammy
+# Changed from alpine to jammy
+FROM eclipse-temurin:21-jre-jammy
 
 WORKDIR /app
 
