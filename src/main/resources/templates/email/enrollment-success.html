@@ -28,18 +28,18 @@
 
     <div class="content">
         <h2 th:text="'Congratulations, ' + ${name} + '!'"></h2>
-        <p>You've successfully enrolled in the following course(s):</p>
+        <p>Your enrollement was successful</p>
 
         <div th:each="course : ${courses}" class="course-card">
             <div class="course-title" th:text="${course.title}"></div>
             <p th:text="${course.subtitle}"></p>
             <p><strong>Start learning now:</strong>
-                <a th:href="@{'https://phegon.com/my-learning/' + ${course.id}}"
+                <a th:href="@{'https://phegon.com/my-learning/courses/' + ${course.id}}"
                    th:text="'Access Course'"></a>
             </p>
         </div>
 
-        <a th:href="@{https://phegon.com/dashboard}" class="button">Go to Dashboard</a>
+        <a th:href="@{https://phegon.com/my-learning}" class="button">My Learning</a>
 
         <p>We're excited to support you in your learning journey!</p>
         <p><strong>The Phegon Team</strong></p>
