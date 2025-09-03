@@ -26,14 +26,13 @@ public class ResourceController {
             @RequestParam("lectureId") Long lectureId,
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "title", required = false) String title,
-            @RequestParam(value = "description", required = false) String description,
             @RequestParam(value = "resourceType", required = false) ResourceType resourceType) {
 
         log.info("Received upload request for lectureId: {}, title: {}, resourceType: {}", lectureId, title, resourceType);
         // The service layer now handles all error responses within the 'Response' object
         Response<ResourceDTO> response = null;
         try {
-            response = resourceService.uploadLectureResource(lectureId, file, title, description, resourceType);
+            response = resourceService.uploadLectureResource(lectureId, file, title, resourceType);
         } catch (Exception e) {
             // Catch any unexpected exceptions not handled by the service and wrap them
             log.error("Unexpected error in controller during resource upload: {}", e.getMessage(), e);

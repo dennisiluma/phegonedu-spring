@@ -13,7 +13,6 @@ public interface ContentUploadService {
     @Async
     void processUploadAsync(FileUploadRequest uploadRequest);
 
-    Response<String> uploadContent(MultipartFile file, Long lectureId, ContentType contentType) throws IOException;
-
+//    Response<String> uploadContent(MultipartFile file, Long lectureId, ContentType contentType) throws IOException;
 
 }

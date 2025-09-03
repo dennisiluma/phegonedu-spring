@@ -27,6 +27,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -309,6 +311,149 @@ public class AuthServiceImpl implements AuthService {
                 .message("Password updated successfully")
                 .build();
     }
+
+
+
+    @Override
+    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
+
+        if (auth2AuthenticationToken == null) {
+            log.error("OAuth2AuthenticationToken is null. Cannot process login/registration.");
+            return Response.<LoginResponse>builder()
+                    .statusCode(HttpStatus.BAD_REQUEST.value())
+                    .message("Authentication token is missing")
+                    .data(null)
+                    .build();
+        }
+
+        System.out.println("Inside loginRegisterByGoogleOAuth2()");
+
+        OAuth2User oAuth2User = auth2AuthenticationToken.getPrincipal();
+        String email = oAuth2User.getAttribute("email");
+        String name = oAuth2User.getAttribute("name");
+
+        String firstName = oAuth2User.getAttribute("given_name");
+        String lastName = oAuth2User.getAttribute("family_name");
+        String locale = oAuth2User.getAttribute("locale");
+
+        log.info("USER Email FROM GOOGLE IS {}", email);
+        log.info("USER Name from GOOGLE IS {}", name);
+        log.info("USER First Name from GOOGLE IS {}", firstName);
+        log.info("USER Last Name from GOOGLE IS {}", lastName);
+        log.info("USER Locale from GOOGLE IS {}", locale);
+
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        if (user == null) {
+            List<Role> userRoles;
+            Role defaultRole = roleRepository.findByName("STUDENT")
+                    .orElseThrow(() -> new NotFoundException("Default STUDENT role Not Found"));
+
+            userRoles = List.of(defaultRole);
+
+            assert email != null;
+            User userToSave = User.builder()
+                    .firstName(firstName)
+                    .lastName(lastName)
+                    .email(email.toLowerCase())
+                    .roles(userRoles)
+                    .isActive(true)
+                    .authProvider(AuthProvider.GOOGLE)
+                    .createdAt(LocalDateTime.now())
+                    .updatedAt(LocalDateTime.now())
+                    .build();
+
+            user = userRepository.save(userToSave);
+        }
+
+        String token = jwtUtils.generateToken(user.getEmail());
+
+        List<String> roleNames = user.getRoles().stream()
+                .map(Role::getName)
+                .collect(Collectors.toList());
+
+        LoginResponse loginData = LoginResponse.builder()
+                .token(token)
+                .id(user.getId())
+                .currencyPrefix(user.getCurrencyPrefix())
+                .country(user.getCountry())
+                .roles(roleNames)
+                .build();
+
+        return Response.<LoginResponse>builder()
+                .statusCode(HttpStatus.OK.value())
+                .message("Login Successful")
+                .data(loginData)
+                .build();
+    }
+
+
+//
+//    @Override
+//    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
+//
+//
+//        System.out.println("Inside loginRegisterByGoogleOAuth2()");
+//
+//        OAuth2User oAuth2User = auth2AuthenticationToken.getPrincipal();
+//        String email = oAuth2User.getAttribute("email");
+//        String name = oAuth2User.getAttribute("name");
+//
+//        String firstName = oAuth2User.getAttribute("given_name");
+//        String lastName = oAuth2User.getAttribute("family_name");
+//        String locale = oAuth2User.getAttribute("locale");
+//
+//        log.info("USER Email FROM GOOGLE IS {}", email);
+//        log.info("USER Name from GOOGLE IS {}", name);
+//        log.info("USER First Name from GOOGLE IS {}", firstName);
+//        log.info("USER Last Name from GOOGLE IS {}", lastName);
+//        log.info("USER Locale from GOOGLE IS {}", locale);
+//
+//        User user = userRepository.findByEmail(email).orElse(null);
+//
+//        if (user == null) {
+//            List<Role> userRoles;
+//            Role defaultRole = roleRepository.findByName("STUDENT")
+//                    .orElseThrow(() -> new NotFoundException("Default STUDENT role Not Found"));
+//
+//            userRoles = List.of(defaultRole);
+//
+//            assert email != null;
+//            User userToSave = User.builder()
+//                    .firstName(firstName)
+//                    .lastName(lastName)
+//                    .email(email.toLowerCase())
+//                    .roles(userRoles)
+//                    .isActive(true)
+//                    .authProvider(AuthProvider.GOOGLE)
+//                    .createdAt(LocalDateTime.now())
+//                    .updatedAt(LocalDateTime.now())
+//                    .build();
+//
+//            user = userRepository.save(userToSave);
+//        }
+//
+//        String token = jwtUtils.generateToken(user.getEmail());
+//
+//        List<String> roleNames = user.getRoles().stream()
+//                .map(Role::getName)
+//                .collect(Collectors.toList());
+//
+//        LoginResponse loginData = LoginResponse.builder()
+//                .token(token)
+//                .id(user.getId())
+//                .currencyPrefix(user.getCurrencyPrefix())
+//                .country(user.getCountry())
+//                .roles(roleNames)
+//                .build();
+//
+//        return Response.<LoginResponse>builder()
+//                .statusCode(HttpStatus.OK.value())
+//                .message("Login Successful")
+//                .data(loginData)
+//                .build();
+//    }
+
 
     private LocalDateTime calculateExpiryDate() {
         return LocalDateTime.now().plusHours(5); // 5 hours expiry

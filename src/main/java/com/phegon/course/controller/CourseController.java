@@ -13,6 +13,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/courses")
 @RequiredArgsConstructor
@@ -65,6 +67,11 @@ public class CourseController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "100") int size) {
         return ResponseEntity.ok(courseService.getAndSearchAllCourses(search, categoryId, page, size, status));
+    }
+
+    @GetMapping("/popular")
+    public ResponseEntity<Response<List<CourseDTO>>> getPopularCourses() {
+        return ResponseEntity.ok(courseService.getPopularCourses());
     }
 
 

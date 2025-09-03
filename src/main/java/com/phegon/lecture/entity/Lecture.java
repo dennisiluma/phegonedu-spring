@@ -1,6 +1,7 @@
 package com.phegon.lecture.entity;
 
 import com.phegon.enums.ContentType;
+import com.phegon.resource.entity.Link;
 import com.phegon.resource.entity.Resource;
 import com.phegon.section.entity.Section;
 import com.phegon.utils.DurationToLongConverter;
@@ -31,7 +32,6 @@ public class Lecture {
     private Section section; // The section to which this lecture belongs
 
     private String title;  // Title of the lecture
-    private String description;  // Brief description of the lecture content
 
     @Enumerated(EnumType.STRING)
     private ContentType contentType; // Video, Text, PDF, Quiz, Assignment
@@ -42,6 +42,10 @@ public class Lecture {
     @OneToMany(mappedBy = "lecture", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default
     private List<Resource> resources = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lecture", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Link> links = new ArrayList<>();
 
     @Column
     @Convert(converter = DurationToLongConverter.class) // Converts to seconds in DB

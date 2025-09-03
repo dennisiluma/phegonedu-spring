@@ -57,23 +57,20 @@ public class EnrollmentController {
     public ResponseEntity<Response<?>> markLectureComplete(
             @RequestParam Long courseId,
             @RequestParam Long lectureId) {
-        Response<?> response = enrollmentService.markLectureComplete(courseId, lectureId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.ok(enrollmentService.markLectureComplete(courseId, lectureId));
     }
 
     @GetMapping("/progress/{courseId}")
     public ResponseEntity<Response<EnrollmentProgressDTO>> getEnrollmentProgress(
             @PathVariable Long courseId) {
-        Response<EnrollmentProgressDTO> response = enrollmentService.getEnrollmentProgress(courseId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(enrollmentService.getEnrollmentProgress(courseId));
     }
 
     @PutMapping("/progress/{courseId}")
     public ResponseEntity<Response<?>> updateCourseProgress(
             @PathVariable Long courseId,
             @RequestParam @Min(0) @Max(100) Integer progress) {
-        Response<?> response = enrollmentService.updateCourseProgress(courseId, progress);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(enrollmentService.updateCourseProgress(courseId, progress));
     }
 
     @PostMapping("/checkout")

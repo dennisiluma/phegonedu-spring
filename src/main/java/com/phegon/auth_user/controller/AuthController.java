@@ -38,5 +38,4 @@ public class AuthController {
             @RequestParam String newPassword) {
         return ResponseEntity.ok(authService.updatePasswordViaResetCode(code, newPassword));
     }
-
 }

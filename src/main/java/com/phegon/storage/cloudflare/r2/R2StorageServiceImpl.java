@@ -1,7 +1,7 @@
 package com.phegon.storage.cloudflare.r2;
 
 import com.phegon.storage.dto.VideoUploadResult;
-import com.phegon.storage.service.CloudFileStorageService;
+import com.phegon.storage.service.FileStorageService;
 import com.phegon.storage.service.VideoStorageService;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -18,11 +18,13 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Callable;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class R2StorageServiceImpl implements CloudFileStorageService, VideoStorageService {
+public class R2StorageServiceImpl implements FileStorageService, VideoStorageService {
 
     @Value("${r2.access-key}")
     private String accessKey;
@@ -108,44 +110,40 @@ public class R2StorageServiceImpl implements CloudFileStorageService, VideoStora
     }
 
 
-//    @Override
-//    public URL uploadFile(String keyName, MultipartFile file) {
-//        log.info("Inside R2StorageServiceImpl uploadFile()");
-//        try {
-//            minioClient.putObject(
-//                    PutObjectArgs.builder()
-//                            .bucket(bucket)
-//                            .object(keyName)
-//                            .stream(file.getInputStream(), file.getSize(), -1)
-//                            .contentType(file.getContentType())
-//                            .build()
-//            );
-//
-//
-//            String encodedKeyName = URLEncoder.encode(keyName, StandardCharsets.UTF_8)
-//                    .replaceAll("\\+", "%20"); // Replace '+' with '%20' for spaces, common for S3-like URLs
-//
-//            // Reconstruct the URL using the encoded keyName
-//            return URI.create(publicDomain + "/" + encodedKeyName).toURL();
-//
-//        } catch (Exception e) {
-//            log.error("R2 upload failed for {}: {}", keyName, e.getMessage());
-//            throw new RuntimeException("Failed to upload to R2", e);
-//        }
-//    }
-
 
     @Override
-    public void deleteFileByUrl(String fileUrl) {
+    public void deleteFileByUrl(String fileUrlOrPath) {
         log.info("Inside R2StorageServiceImpl deleteFileByUrl()");
+
         try {
-            String key = fileUrl.substring(fileUrl.indexOf(bucket) + bucket.length() + 1);
-            deleteFile(key);
+            String keyToDelete;
+
+            // Check if it's a full URL or just a path
+            if (fileUrlOrPath.startsWith("https://")) {
+                // It's a full URL - extract and decode the path
+                final String BASE_DOMAIN = publicDomain+"/";
+
+                if (!fileUrlOrPath.startsWith(BASE_DOMAIN)) {
+                    log.error("Invalid URL format. Expected to start with: {}, but got: {}",
+                            BASE_DOMAIN, fileUrlOrPath);
+                    return;
+                }
+
+                String encodedKey = fileUrlOrPath.substring(BASE_DOMAIN.length());
+                keyToDelete = URLDecoder.decode(encodedKey, StandardCharsets.UTF_8);
+
+            } else {
+                // It's already a path (already decoded) - use it directly
+                keyToDelete = fileUrlOrPath;
+            }
+
+            log.info("Key to delete: {}", keyToDelete);
+            deleteFile(keyToDelete);
+
         } catch (Exception e) {
-            log.error("Failed to delete R2 object from URL {}: {}", fileUrl, e.getMessage());
+            log.error("Failed to delete R2 object: {}, {}", fileUrlOrPath, e.getMessage());
         }
     }
-
 
     @Override
     public VideoUploadResult uploadVideo(String keyName, MultipartFile file) {
@@ -178,7 +176,6 @@ public class R2StorageServiceImpl implements CloudFileStorageService, VideoStora
             log.error("Failed to delete R2 object {}: {}", keyName, e.getMessage());
         }
     }
-
 
 }
 

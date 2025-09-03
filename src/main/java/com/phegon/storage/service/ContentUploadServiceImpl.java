@@ -39,7 +39,7 @@ import java.util.UUID;
 public class ContentUploadServiceImpl implements ContentUploadService {
 
     private final VideoStorageService videoStorageService;
-    private final CloudFileStorageService cloudFileStorageService;
+    private final FileStorageService cloudFileStorageService;
 
     private final LectureRepository lectureRepository;
     private final CourseRepository courseRepository;
@@ -69,13 +69,14 @@ public class ContentUploadServiceImpl implements ContentUploadService {
         } catch (Exception e) {
             log.error("Upload failed for lecture {}: {}",
                     uploadRequest.getLectureId(), e.getMessage());
-            // Add notification logic here
+            // TODO: Add notification logic here to notify of upload failure
         }
     }
 
 
-    @Override
+    //    @Override
     public Response<String> uploadContent(MultipartFile file, Long lectureId, ContentType contentType) {
+
         log.info("Inside ContentUploadServiceImpl uploadContent()");
 
         if (file.isEmpty()) throw new BadRequestException("File is empty");
@@ -83,9 +84,11 @@ public class ContentUploadServiceImpl implements ContentUploadService {
         Lecture lecture = lectureRepository.findById(lectureId)
                 .orElseThrow(() -> new NotFoundException("Lecture not found"));
 
-        // Delete existing
+
+        // Delete existing lecture from storage
         if (lecture.getContentUrl() != null && !lecture.getContentUrl().isBlank()) {
             try {
+                log.info("Existing lecture url is: {}", lecture.getContentUrl());
                 cloudFileStorageService.deleteFileByUrl(lecture.getContentUrl());
             } catch (Exception e) {
                 log.warn("Could not delete old file: {}", e.getMessage());
@@ -140,7 +143,7 @@ public class ContentUploadServiceImpl implements ContentUploadService {
 
 
     private String generateFileName(MultipartFile file, ContentType contentType) {
-        String prefix = contentType == ContentType.VIDEO ? "lectures/" : "documents/";
+        String prefix = contentType == ContentType.VIDEO ? "lectures/" : "files/";
         String originalFilename = file.getOriginalFilename();
 
         // Add a check for null or empty originalFilename
@@ -148,20 +151,21 @@ public class ContentUploadServiceImpl implements ContentUploadService {
             originalFilename = "untitled_file"; // Provide a default if no original name
         }
 
-        // Chain the replacements
+        // Chain the replacements - replace spaces with underscores first
         String cleanedFilename = originalFilename
-                .replaceAll("[^a-zA-Z0-9.-]", "_")
-                .replaceAll("_{2,}", "_")
-                .replaceAll("^_|_$", "");
+                .replaceAll("\\s+", "_")          // Replace all spaces with underscores
+                .replaceAll("[^a-zA-Z0-9._-]", "_") // Replace other special characters
+                .replaceAll("_{2,}", "_")         // Replace multiple underscores with single
+                .replaceAll("^_|_$", "");         // Remove leading/trailing underscores
 
         // Ensure cleanedFilename is not empty in case all characters were removed
         if (cleanedFilename.isEmpty()) {
             cleanedFilename = "sanitized_file";
         }
 
-        return prefix + UUID.randomUUID() + "_" + cleanedFilename;
+        String uniqueId = UUID.randomUUID().toString();
+        return prefix + uniqueId + "_" + cleanedFilename;
     }
-
 
     private Duration getVideoDuration(InputStream videoStream) {
 

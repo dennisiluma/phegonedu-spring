@@ -2,7 +2,7 @@ package com.phegon.storage.config;
 
 import com.phegon.storage.cloudflare.r2.R2StorageServiceImpl;
 import com.phegon.storage.cloudflare.streams.CloudflareStreamVideoStorageServiceImpl;
-import com.phegon.storage.service.CloudFileStorageService;
+import com.phegon.storage.service.FileStorageService;
 import com.phegon.storage.service.VideoStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Configuration;
 @RequiredArgsConstructor
 public class StorageStrategyConfig {
 
-//    private final AwsS3ServiceImpl awsService;
     private final R2StorageServiceImpl r2Service;
     private final CloudflareStreamVideoStorageServiceImpl cloudflareService;
 
@@ -27,7 +26,7 @@ public class StorageStrategyConfig {
 
 
     @Bean
-    public CloudFileStorageService cloudFileStorageService() {
+    public FileStorageService cloudFileStorageService() {
         return r2Service;
     }
 

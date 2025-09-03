@@ -1,0 +1,24 @@
+package com.phegon.security;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+
+@Component
+public class CustomOAuth2FailureHandler implements AuthenticationFailureHandler {
+
+    @Override
+    public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException, ServletException {
+        // Log the failure reason for debugging
+        System.out.println("OAuth2 authentication failed: " + exception.getMessage());
+
+        // Redirect the user back to the frontend with an error query parameter
+        String redirectUrl = "http://localhost:4200/login?error=oauth_failed";
+        response.sendRedirect(redirectUrl);
+    }
+}

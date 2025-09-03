@@ -6,22 +6,25 @@ import com.phegon.enums.CourseStatus;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.util.StringUtils;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class CourseSpecifications {
 
     /**
-     * Creates a Specification to filter courses by a specific category ID.
-     * Joins with the 'categories' collection in the Course entity.
+     * Creates a Specification to filter courses by a list of category IDs.
      *
-     * @param categoryId The ID of the category to filter by.
-     * @return A Specification for filtering by category ID.
+     * @param categoryIds A list of category IDs to filter by.
+     * @return A Specification for filtering by category IDs.
      */
-    public static Specification<Course> hasCategoryId(Long categoryId) {
+    public static Specification<Course> hasCategoryIds(List<Long> categoryIds) {
         return (root, query, criteriaBuilder) -> {
             // Join the categories collection of the Course entity
             Join<Course, Category> categoriesJoin = root.join("categories");
-            // Add a predicate to check if the category's ID matches the given categoryId
-            return criteriaBuilder.equal(categoriesJoin.get("id"), categoryId);
+            // Add a predicate to check if the category's ID is in the provided list
+            return categoriesJoin.get("id").in(categoryIds);
         };
     }
 
@@ -51,7 +54,6 @@ public class CourseSpecifications {
         };
     }
 
-
     /**
      * Creates a Specification to filter courses by their status.
      *
@@ -67,25 +69,26 @@ public class CourseSpecifications {
      * Combines multiple optional specifications into a single Specification.
      * This method orchestrates the filtering and searching logic.
      *
-     * @param categoryId Optional category ID for filtering.
-     * @param searchTerm Optional search term for text-based search.
+     * @param categoryIds Optional list of category IDs for filtering.
+     * @param searchTerm  Optional search term for text-based search.
+     * @param status      Optional CourseStatus to filter by.
      * @return A combined Specification.
      */
-    public static Specification<Course> filterAndSearch(Long categoryId, String searchTerm, CourseStatus status) {
+    public static Specification<Course> filterAndSearch(List<Long> categoryIds, String searchTerm, CourseStatus status) {
         Specification<Course> combinedSpec = Specification.where(null); // Start with an empty (true) specification
 
-        // If categoryId is provided, add the category filter
-        if (categoryId != null) {
-            combinedSpec = combinedSpec.and(hasCategoryId(categoryId));
+        // If categoryIds list is provided and not empty, add the category filter
+        if (categoryIds != null && !categoryIds.isEmpty()) {
+            combinedSpec = combinedSpec.and(hasCategoryIds(categoryIds));
         }
 
         // If searchTerm is provided and not empty, add the text search filter
-        if (searchTerm != null && !searchTerm.trim().isEmpty()) {
-            combinedSpec = combinedSpec.and(textContains(searchTerm.trim()));
+        if (StringUtils.hasText(searchTerm)) {
+            combinedSpec = combinedSpec.and(textContains(searchTerm));
         }
 
         // If status is provided, add the status filter
-        if (status != null) { // <--- New condition
+        if (status != null) {
             combinedSpec = combinedSpec.and(hasStatus(status));
         }
 
