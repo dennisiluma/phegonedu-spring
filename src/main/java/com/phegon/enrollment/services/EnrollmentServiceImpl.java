@@ -248,7 +248,14 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .build();
 
         enrollmentRepository.save(newEnrollment);
+
+        // Increment the total enrollments for the course
+        course.setTotalEnrollments(course.getTotalEnrollments() != null ?
+                course.getTotalEnrollments() + 1 : 1);
+        courseRepository.save(course);
+
         log.info("User {} enrolled in course {}", student.getId(), course.getId());
+
 
         // Send enrollment confirmation
         sendEnrollmentEmail(student, course);
@@ -258,7 +265,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .message("Successfully enrolled in course")
                 .build();
     }
-
 
 
     /// **ENROLL FROM CART WITH or Without COUPON*/
@@ -425,7 +431,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
 
-
     private void enrollStudent(User student, Course course, BigDecimal amountPaid) {
         Enrollment enrollment = Enrollment.builder()
                 .student(student)
@@ -438,6 +443,12 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .build();
 
         enrollmentRepository.save(enrollment);
+
+
+        // Increment the total enrollments for the course
+        course.setTotalEnrollments(course.getTotalEnrollments() != null ?
+                course.getTotalEnrollments() + 1 : 1);
+        courseRepository.save(course);
 
 
         // Send enrollment confirmation

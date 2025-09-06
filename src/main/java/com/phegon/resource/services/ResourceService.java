@@ -9,8 +9,7 @@ import java.util.List;
 
 public interface ResourceService {
 
-    Response<ResourceDTO> uploadLectureResource(Long lectureId, MultipartFile file, String title,
-                                                String description, ResourceType resourceTypeString);
+    Response<ResourceDTO> uploadLectureResource(Long lectureId, MultipartFile file, String title, ResourceType resourceTypeString);
 
     Response<?> deleteResource(Long resourceId);
 

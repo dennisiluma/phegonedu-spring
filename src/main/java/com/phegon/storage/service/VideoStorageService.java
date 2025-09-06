@@ -5,8 +5,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface VideoStorageService {
     VideoUploadResult uploadVideo(String keyName, MultipartFile file);
-
     void deleteVideo(String urlOrKey);
-//    Mono<Void> deleteVideoReactive(String urlOrKey);
 
 }

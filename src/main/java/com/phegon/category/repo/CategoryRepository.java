@@ -8,16 +8,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
 
-    Optional<Category> findByName(String name); // Find a category by name
+    Optional<Category> findByName(String name);
 
-    //List<Category> findAllById(Iterable<Long> ids);
+    // JPQL query to find all categories that have no subcategories
+    @Query("SELECT c FROM Category c WHERE c.subcategories IS EMPTY")
+    List<Category> findLeafCategories();
 
-    //    @Query("SELECT c.courses FROM Category c WHERE c.id = :categoryId")
-    @Query("SELECT course FROM Course course JOIN course.categories cat WHERE cat.id = :categoryId")
-    Page<Course> findCoursesByCategoryId(@Param("categoryId") Long categoryId, Pageable pageable);
 
 }

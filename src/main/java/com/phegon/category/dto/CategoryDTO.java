@@ -14,4 +14,11 @@ public class CategoryDTO {
     private String name; // Full-Stack, Frontend, Backend, DevOps, Mobile
     private String description;
     private List<Long> courseIds; // IDs of the courses that belong to this category
+
+
+    // New field to represent the parent category's ID
+    private Long parentId;
+
+    // To show the subcategories in a response
+    private List<CategoryDTO> subcategories;
 }

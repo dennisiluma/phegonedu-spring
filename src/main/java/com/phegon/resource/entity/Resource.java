@@ -28,7 +28,6 @@ public class Resource {
     private Lecture lecture; // The lecture this resource belongs to
 
     private String title;       // e.g., "Lecture 1 Slides", "Demo Code for Lecture 2"
-    private String description; // Optional: More details about the resource
 
     @Enumerated(EnumType.STRING)
     private ResourceType resourceType; // PDF, ZIP, ExternalLink, etc.

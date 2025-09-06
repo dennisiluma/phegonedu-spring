@@ -41,7 +41,6 @@ public class User {
 
     private String profileUrl;
 
-    @NotBlank(message = "Password is required")
     private String password;
 
     private Boolean isActive;

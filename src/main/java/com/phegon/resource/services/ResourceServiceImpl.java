@@ -12,7 +12,7 @@ import com.phegon.resource.entity.Resource;
 import com.phegon.resource.repo.ResourceRepository;
 import com.phegon.response.Response;
 import com.phegon.section.entity.Section;
-import com.phegon.storage.service.CloudFileStorageService;
+import com.phegon.storage.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -26,6 +26,7 @@ import java.net.URL;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,15 +37,100 @@ public class ResourceServiceImpl implements ResourceService {
 
     private final ResourceRepository resourceRepository;
     private final LectureRepository lectureRepository;
-    private final CloudFileStorageService cloudFileStorageService;
+    private final FileStorageService cloudFileStorageService;
     private final UserService userService;
     private final ModelMapper modelMapper;
 
 
+//    @Override
+//    @Transactional
+//    public Response<ResourceDTO> uploadLectureResource(Long lectureId, MultipartFile file, String title, ResourceType resourceType) {
+//        try {
+//            log.info("Attempting to upload resource for lectureId: {}", lectureId);
+//
+//            // 1. Authorization Check: Ensure the current user is authorized
+//            User currentUser = userService.getCurrentLoggedInUser();
+//            Lecture lecture = lectureRepository.findById(lectureId)
+//                    .orElseThrow(() -> new NotFoundException("Lecture not found with ID: " + lectureId));
+//
+//            Section section = lecture.getSection();
+//            if (section == null || section.getCourse() == null || section.getCourse().getInstructor() == null) {
+//                throw new IllegalStateException("Lecture, Section, or Course instructor information is incomplete.");
+//            }
+//
+//            if (!currentUser.getId().equals(section.getCourse().getInstructor().getId())) {
+//                throw new UnauthorizedAccessException("You are not authorized to add resources to this lecture.");
+//            }
+//
+//
+//            // 3. Prepare File Information storage
+//            String originalFilename = Optional.ofNullable(file.getOriginalFilename()).orElse("untitled_file");
+//            String fileExtension = "";
+//            int lastDotIndex = originalFilename.lastIndexOf('.');
+//            if (lastDotIndex > 0) {
+//                fileExtension = originalFilename.substring(lastDotIndex + 1).toLowerCase();
+//            }
+//
+//            String s3Key = "lecture-resources/" + UUID.randomUUID() + "_" + originalFilename;
+//
+//            // 4. Upload file to r2
+//            URL fileUrl;
+//            try {
+//                fileUrl = cloudFileStorageService.uploadFile(s3Key, file);
+//                if (fileUrl == null) {
+//                    throw new RuntimeException("S3 file upload returned null URL.");
+//                }
+//            } catch (Exception e) {
+//                log.error("Failed to upload file to S3 for lecture {}: {}", lectureId, e.getMessage(), e);
+//                throw new IOException("Failed to upload file to storage: " + e.getMessage(), e);
+//            }
+//
+//            // 5. Create and Save Resource Entity
+//            Resource resource = Resource.builder()
+//                    .lecture(lecture) // Crucial: Set the Lecture entity reference
+//                    .title(title)
+//                    .resourceType(resourceType)
+//                    .fileUrl(fileUrl.toString())
+//                    .fileExtension(fileExtension)
+//                    .uploadedAt(LocalDateTime.now())
+//                    .updatedAt(LocalDateTime.now())
+//                    .build();
+//
+//            Resource savedResource = resourceRepository.save(resource);
+//
+//            log.info("Resource {} uploaded successfully for lectureId: {}", savedResource.getId(), lectureId);
+//
+//            return Response.<ResourceDTO>builder()
+//                    .statusCode(HttpStatus.CREATED.value())
+//                    .message("Resource uploaded successfully")
+//                    .data(modelMapper.map(savedResource, ResourceDTO.class))
+//                    .build();
+//        } catch (NotFoundException | IllegalArgumentException | UnauthorizedAccessException | IllegalStateException e) {
+//            log.error("Resource upload failed: {}", e.getMessage(), e);
+//            return Response.<ResourceDTO>builder()
+//                    .statusCode(HttpStatus.BAD_REQUEST.value()) // Use appropriate HTTP status codes
+//                    .message(e.getMessage())
+//                    .build();
+//        } catch (IOException e) {
+//            log.error("Resource upload failed due to IO error: {}", e.getMessage(), e);
+//            return Response.<ResourceDTO>builder()
+//                    .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
+//                    .message("File upload failed: " + e.getMessage())
+//                    .build();
+//        } catch (Exception e) {
+//            log.error("An unexpected error occurred during resource upload: {}", e.getMessage(), e);
+//            return Response.<ResourceDTO>builder()
+//                    .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
+//                    .message("An unexpected error occurred: " + e.getMessage())
+//                    .build();
+//        }
+//    }
+
+
+
     @Override
     @Transactional
-    public Response<ResourceDTO> uploadLectureResource(Long lectureId, MultipartFile file, String title,
-                                                       String description, ResourceType resourceType) {
+    public Response<ResourceDTO> uploadLectureResource(Long lectureId, MultipartFile file, String title, ResourceType resourceType) {
         try {
             log.info("Attempting to upload resource for lectureId: {}", lectureId);
 
@@ -62,18 +148,39 @@ public class ResourceServiceImpl implements ResourceService {
                 throw new UnauthorizedAccessException("You are not authorized to add resources to this lecture.");
             }
 
-
-            // 3. Prepare File Information for S3
+            // 3. Prepare File Information storage
             String originalFilename = Optional.ofNullable(file.getOriginalFilename()).orElse("untitled_file");
             String fileExtension = "";
             int lastDotIndex = originalFilename.lastIndexOf('.');
+
+            // Extract base filename without extension
+            String baseFilename = originalFilename;
             if (lastDotIndex > 0) {
                 fileExtension = originalFilename.substring(lastDotIndex + 1).toLowerCase();
+                baseFilename = originalFilename.substring(0, lastDotIndex);
             }
 
-            String s3Key = "lecture-resources/" + lectureId + "/" + System.currentTimeMillis() + "_" + originalFilename;
+            // Clean the filename: replace spaces and special characters with underscores
+            String cleanedFilename = baseFilename
+                    .replaceAll("\\s+", "_")          // Replace spaces with underscores
+                    .replaceAll("[^a-zA-Z0-9._-]", "_") // Replace other special characters with underscores
+                    .replaceAll("_{2,}", "_")         // Replace multiple underscores with single
+                    .replaceAll("^_|_$", "");         // Remove leading/trailing underscores
 
-            // 4. Upload file to S3
+            // If cleaning removed everything, use a default name
+            if (cleanedFilename.isEmpty()) {
+                cleanedFilename = "resource";
+            }
+
+            // Reconstruct the filename with extension
+            String finalFilename = cleanedFilename;
+            if (!fileExtension.isEmpty()) {
+                finalFilename += "." + fileExtension;
+            }
+
+            String s3Key = "lecture-resources/" + UUID.randomUUID() + "_" + finalFilename;
+
+            // 4. Upload file to r2
             URL fileUrl;
             try {
                 fileUrl = cloudFileStorageService.uploadFile(s3Key, file);
@@ -89,7 +196,6 @@ public class ResourceServiceImpl implements ResourceService {
             Resource resource = Resource.builder()
                     .lecture(lecture) // Crucial: Set the Lecture entity reference
                     .title(title)
-                    .description(description)
                     .resourceType(resourceType)
                     .fileUrl(fileUrl.toString())
                     .fileExtension(fileExtension)
@@ -127,7 +233,7 @@ public class ResourceServiceImpl implements ResourceService {
         }
     }
 
-
+    
     @Override
     @Transactional
     public Response<?> deleteResource(Long resourceId) {

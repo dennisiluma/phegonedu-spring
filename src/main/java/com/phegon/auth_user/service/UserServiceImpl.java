@@ -13,7 +13,7 @@ import com.phegon.notification.dto.NotificationDTO;
 import com.phegon.notification.service.EmailService;
 import com.phegon.response.Response;
 import com.phegon.storage.cloudflare.r2.R2StorageServiceImpl;
-import com.phegon.storage.service.CloudFileStorageService;
+import com.phegon.storage.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
@@ -41,7 +41,7 @@ public class UserServiceImpl implements UserService {
     private final ModelMapper modelMapper;
     private final EmailService emailService;
     private final R2StorageServiceImpl r2StorageService;
-    private final CloudFileStorageService cloudFileStorageService;
+    private final FileStorageService cloudFileStorageService;
 
 
     @Override
@@ -100,14 +100,18 @@ public class UserServiceImpl implements UserService {
         if (file != null && !file.isEmpty()) {
             // Delete the old image from S3 if it exists
             if (profileUrl != null && !profileUrl.isEmpty()) {
-                String keyName = profileUrl.substring(profileUrl.lastIndexOf("/") + 1);
-                cloudFileStorageService.deleteFileByUrl("profile/" + keyName);
-
-                log.info("Deleted image from S3: profile/" + keyName);
+                cloudFileStorageService.deleteFileByUrl(profileUrl);
             }
             //upload new image
             String imageName = UUID.randomUUID() + "_" + file.getOriginalFilename();
-            URL newImageUrl = cloudFileStorageService.uploadFile("profile/" + imageName, file);
+
+            String cleanedFilename = imageName
+                    .replaceAll("\\s+", "_")          // Replace all spaces with underscores
+                    .replaceAll("[^a-zA-Z0-9._-]", "_") // Replace other special characters
+                    .replaceAll("_{2,}", "_")         // Replace multiple underscores with single
+                    .replaceAll("^_|_$", "");
+
+            URL newImageUrl = cloudFileStorageService.uploadFile("profile/"+cleanedFilename, file);
 
             user.setProfileUrl(newImageUrl.toString());
         }
@@ -182,22 +186,37 @@ public class UserServiceImpl implements UserService {
     public Response<?> updatePassword(UpdatePasswordRequest updatePasswordRequest) {
         User user = getCurrentLoggedInUser();
 
-        String oldPassword = updatePasswordRequest.getOldPassword();
         String newPassword = updatePasswordRequest.getNewPassword();
 
-        if (oldPassword == null || newPassword == null || oldPassword.isBlank() || newPassword.isBlank()) {
-            throw new BadRequestException("Old and New Password Required");
+        // Check if the user's current password is NOT null.
+        // This is the correct condition for a user with a password set.
+        if (user.getPassword() != null) {
+            String oldPassword = updatePasswordRequest.getOldPassword();
+
+            // For a LOCAL user, both old and new passwords are required to change it.
+            if (oldPassword == null || newPassword == null || oldPassword.isBlank() || newPassword.isBlank()) {
+                throw new BadRequestException("Old and New Password Required");
+            }
+
+            // Validate the old password.
+            if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+                throw new BadRequestException("Old Password not Correct");
+            }
+
+        } else {
+            // If the user's current password is null (e.g., they authenticated via OAuth),
+            // we just need a new password to set one.
+            if (newPassword == null || newPassword.isBlank()) {
+                throw new BadRequestException("New Password Required");
+            }
         }
 
-        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new NotFoundException("Old Password not Correct");
-        }
-
+        // Set the new password regardless of whether the old one was checked.
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setUpdatedAt(LocalDateTime.now());
         userRepository.save(user);
 
-        // Send password change confirmation email
+        // Send password change confirmation email.
         Map<String, Object> templateVariables = new HashMap<>();
         templateVariables.put("name", user.getFirstName());
 
@@ -215,6 +234,7 @@ public class UserServiceImpl implements UserService {
                 .message("Password Changed Successfully")
                 .build();
     }
+
 
     @Override
     public Response<UserDTO> getPublicProfile(Long userId) {

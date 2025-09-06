@@ -4,6 +4,7 @@ import com.phegon.auth_user.entity.User;
 import com.phegon.auth_user.service.UserService;
 import com.phegon.category.entity.Category;
 import com.phegon.category.repo.CategoryRepository;
+import com.phegon.category.service.CategoryService;
 import com.phegon.course.dto.CourseDTO;
 import com.phegon.course.entity.Course;
 import com.phegon.course.repo.CourseRepository;
@@ -20,7 +21,7 @@ import com.phegon.review.dtos.ReviewDTO;
 import com.phegon.section.dto.SectionDTO;
 import com.phegon.section.service.SectionService;
 import com.phegon.storage.dto.VideoUploadResult;
-import com.phegon.storage.service.CloudFileStorageService;
+import com.phegon.storage.service.FileStorageService;
 import com.phegon.storage.service.VideoStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +38,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.Serializable;
-import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -57,11 +57,10 @@ public class CourseServiceImpl implements CourseService {
     private final CategoryRepository categoryRepository;
     private final SectionService sectionService;
     private final LectureService lectureService;
-    private final CloudFileStorageService cloudFileStorageService;
+    private final FileStorageService cloudFileStorageService;
     private final VideoStorageService videoStorageService;
     private final EmailService emailService;
-
-
+    private final CategoryService categoryService;
 
 
     @Value("${frontend.base.url}")
@@ -282,6 +281,12 @@ public class CourseServiceImpl implements CourseService {
         if (page < 1) throw new BadRequestException("Page must be ≥ 1");
         if (size < 1) throw new BadRequestException("Size must be ≥ 1");
 
+        // Step 1: Get all category IDs, including parent and subcategories
+        List<Long> allCategoryIds = null;
+        if (categoryId != null) {
+            allCategoryIds = categoryService.getParentCategoryIdsWithSubcategories(categoryId);
+        }
+
         // Create page request with sorting by ID descending
         Pageable pageable = PageRequest.of(
                 page - 1, // Convert to 0-based index
@@ -289,14 +294,13 @@ public class CourseServiceImpl implements CourseService {
                 Sort.by(Sort.Direction.DESC, "id")
         );
 
-        // Build the Specification dynamically using CourseSpecifications
-        Specification<Course> courseSpec = CourseSpecifications.filterAndSearch(categoryId, searchTerm, status);
+        // Step 2: Build the Specification dynamically with the list of IDs
+        Specification<Course> courseSpec = CourseSpecifications.filterAndSearch(allCategoryIds, searchTerm, status);
 
         log.info("CourseSpecifications passed");
 
         // Execute the query using the specification and pageable
         Page<Course> coursesPage = courseRepository.findAll(courseSpec, pageable);
-
 
         log.info("courseRepository.findALl() passed");
 
@@ -308,11 +312,10 @@ public class CourseServiceImpl implements CourseService {
             return dto;
         });
 
-
         log.info("dtoPage build passed");
 
         return Response.<Page<CourseDTO>>builder()
-                .statusCode(200)
+                .statusCode(HttpStatus.OK.value())
                 .message("Courses retrieved successfully")
                 .data(dtoPage)
                 .meta(createPaginationMeta(dtoPage, page, size))
@@ -320,9 +323,10 @@ public class CourseServiceImpl implements CourseService {
     }
 
 
-//
 //    @Override
-//    public Response<Page<CourseDTO>> getAndSearchAllCourses(String searchTerm, Long categoryId, int page, int size) {
+//    public Response<Page<CourseDTO>> getAndSearchAllCourses(String searchTerm, Long categoryId, int page, int size, CourseStatus status) {
+//
+//        log.info("INSIDE getAndSearchAllCourses()");
 //
 //        // Validate parameters
 //        if (page < 1) throw new BadRequestException("Page must be ≥ 1");
@@ -335,18 +339,27 @@ public class CourseServiceImpl implements CourseService {
 //                Sort.by(Sort.Direction.DESC, "id")
 //        );
 //
-//        Page<Course> coursesPage = (searchTerm == null || searchTerm.trim().isEmpty())
-//                ? courseRepository.findAll(pageable)
-//                : courseRepository.searchCourses(searchTerm.trim(), pageable);
+//        // Build the Specification dynamically using CourseSpecifications
+//        Specification<Course> courseSpec = CourseSpecifications.filterAndSearch(categoryId, searchTerm, status);
 //
-
-    /// /        // Map to DTO using ModelMapper and remove sections
+//        log.info("CourseSpecifications passed");
+//
+//        // Execute the query using the specification and pageable
+//        Page<Course> coursesPage = courseRepository.findAll(courseSpec, pageable);
+//
+//
+//        log.info("courseRepository.findALl() passed");
+//
+//        // Map to DTO using ModelMapper and remove sections/reviews
 //        Page<CourseDTO> dtoPage = coursesPage.map(course -> {
 //            CourseDTO dto = modelMapper.map(course, CourseDTO.class);
 //            dto.setSections(null); // Remove sections to match other methods
-//            dto.setReviews(null);
+//            dto.setReviews(null); // Remove reviews to match other methods
 //            return dto;
 //        });
+//
+//
+//        log.info("dtoPage build passed");
 //
 //        return Response.<Page<CourseDTO>>builder()
 //                .statusCode(200)
@@ -355,6 +368,8 @@ public class CourseServiceImpl implements CourseService {
 //                .meta(createPaginationMeta(dtoPage, page, size))
 //                .build();
 //    }
+
+
     @Override
     public Response<?> uploadCoursePromotionalVideo(MultipartFile multipartFile, Long courseId) {
 
@@ -370,7 +385,7 @@ public class CourseServiceImpl implements CourseService {
         // Step 1: Check for existing content and delete from S3 if exists
         if (course.getPromotionalVideoUrl() != null && !course.getPromotionalVideoUrl().isEmpty()) {
             try {
-                deleteExistingContentFromS3(course.getPromotionalVideoUrl());
+                cloudFileStorageService.deleteFileByUrl(course.getPromotionalVideoUrl());
                 log.info("Deleted old promotional video for course");
             } catch (Exception e) {
                 log.error("Failed to delete old promotional video for course: {}", e.getMessage());
@@ -408,7 +423,7 @@ public class CourseServiceImpl implements CourseService {
         // Step 1: Check for existing content and delete from S3 if exists
         if (course.getCoverImageUrl() != null && !course.getCoverImageUrl().isEmpty()) {
             try {
-                deleteExistingContentFromS3(course.getCoverImageUrl());
+                cloudFileStorageService.deleteFileByUrl(course.getCoverImageUrl());
                 log.info("Deleted old content for course cover");
             } catch (Exception e) {
                 log.error("Failed to delete old cover  for course: {}", e.getMessage());
@@ -592,6 +607,28 @@ public class CourseServiceImpl implements CourseService {
     }
 
 
+    @Override
+    public Response<List<CourseDTO>> getPopularCourses() {
+        Pageable topTen = PageRequest.of(0, 10);
+        List<Course> popularCourses = courseRepository.findPopularCourses(topTen);
+
+        List<CourseDTO> popularCourseDTOs = popularCourses.stream()
+                .map(course -> {
+                    CourseDTO dto = modelMapper.map(course, CourseDTO.class);
+                    dto.setSections(null); // Remove sections to match other methods
+                    dto.setReviews(null); // Remove reviews to match other methods
+                    return dto;
+                }) // Corrected: removed the extra closing brace and parenthesis
+                .collect(Collectors.toList());
+
+        return Response.<List<CourseDTO>>builder()
+                .statusCode(HttpStatus.OK.value())
+                .message("Popular courses fetched successfully")
+                .data(popularCourseDTOs)
+                .build();
+    }
+
+
     private Map<String, Serializable> createPaginationMeta(Page<?> page, int currentPage, int pageSize) {
         return Map.of(
                 "totalItems", page.getTotalElements(),
@@ -604,28 +641,28 @@ public class CourseServiceImpl implements CourseService {
     }
 
 
-    private void deleteExistingContentFromS3(String contentUrl) {
-        try {
-            // Extract S3 key from URL
-            String key = extractS3KeyFromUrl(contentUrl);
-            if (key != null) {
-                cloudFileStorageService.deleteFileByUrl(key);
-            }
-        } catch (Exception e) {
-            log.error("Error deleting S3 file: {}", e.getMessage());
-        }
-    }
+//    private void deleteExistingContentFromS3(String contentUrl) {
+//        try {
+//            // Extract S3 key from URL
+//            String key = extractS3KeyFromUrl(contentUrl);
+//            if (key != null) {
+//                cloudFileStorageService.deleteFileByUrl(key);
+//            }
+//        } catch (Exception e) {
+//            log.error("Error deleting S3 file: {}", e.getMessage());
+//        }
+//    }
 
 
-    private String extractS3KeyFromUrl(String url) {
-        // Assuming URL format: https://bucket.s3.region.amazonaws.com/key
-        try {
-            URI uri = URI.create(url);
-            return uri.getPath().substring(1); // Remove leading slash
-        } catch (IllegalArgumentException e) {
-            log.info("Invalid content URL format: {}", url);
-            return null;
-        }
-    }
+//    private String extractS3KeyFromUrl(String url) {
+//        // Assuming URL format: https://bucket.s3.region.amazonaws.com/key
+//        try {
+//            URI uri = URI.create(url);
+//            return uri.getPath().substring(1); // Remove leading slash
+//        } catch (IllegalArgumentException e) {
+//            log.info("Invalid content URL format: {}", url);
+//            return null;
+//        }
+//    }
 
 }

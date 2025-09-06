@@ -21,7 +21,7 @@ import java.io.IOException;
 @RestController
 @RequestMapping("/api/contents")
 @RequiredArgsConstructor
-public class ContentUploadControllerOLD {
+public class ContentUploadController {
 
     private final ContentUploadService contentUploadService;
 

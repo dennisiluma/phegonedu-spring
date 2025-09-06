@@ -20,7 +20,6 @@ public class ResourceDTO {
 //    private LectureDTO lecture;
 
     private String title;
-    private String description;
 
     private ResourceType resourceType;
 

@@ -43,6 +43,11 @@ public class CategoryController {
         return ResponseEntity.ok(categoryService.getAllCategories());
     }
 
+    @GetMapping("/leaf")
+    public ResponseEntity<Response<List<CategoryDTO>>> getLeafCategories() {
+        return ResponseEntity.ok(categoryService.getLeafCategories());
+    }
+
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")

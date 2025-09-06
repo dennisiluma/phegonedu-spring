@@ -15,5 +15,9 @@ public interface CategoryService {
 
     Response<List<CategoryDTO>> getAllCategories();
 
+    Response<List<CategoryDTO>> getLeafCategories();
+
     Response<?> deleteCategory(Long id);
+
+    List<Long> getParentCategoryIdsWithSubcategories(Long parentCategoryId);
 }

@@ -119,9 +119,7 @@ public class LectureServiceImpl implements LectureService {
         if (lectureDTO.getTitle() != null) {
             existingLecture.setTitle(lectureDTO.getTitle());
         }
-        if (lectureDTO.getDescription() != null) {
-            existingLecture.setDescription(lectureDTO.getDescription());
-        }
+
         if (lectureDTO.getContentType() != null) {
             existingLecture.setContentType(lectureDTO.getContentType());
         }
