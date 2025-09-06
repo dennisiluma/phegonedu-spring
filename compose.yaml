@@ -1,34 +1,34 @@
-#version: '3.8'
-#
-#services:
-#  mysql:
-#    image: mysql:8.4.5
-#    container_name: mysql
-#    restart: always
-#    env_file:
-#      - .env
-#    ports:
-#      - "${MYSQL_PORT}:3306"
-#    volumes:
-#      - ${MYSQL_DATA_PATH_HOST}:/var/lib/mysql
-#    networks:
-#      - app-network
-#
-#  phegon:
-#    image: phegon:latest
-#    container_name: phegon
-#    restart: always
-#    depends_on:
-#      - mysql
-#    env_file:
-#      - .env
-#    ports:
-#      - "${PORT}:8085"
-#    volumes:
-#      - /home/ec2-user/logs:/app/logs
-#    networks:
-#      - app-network
-#
-#networks:
-#  app-network:
-#    name: app-network
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.4.5
+    container_name: mysql
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - ${MYSQL_DATA_PATH_HOST}:/var/lib/mysql
+    networks:
+      - app-network
+
+  phegon:
+    image: phegon:latest
+    container_name: phegon
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    env_file:
+      - .env
+    ports:
+      - "${PORT}:8085"
+    volumes:
+      - ${LOGGING_PATH}:/logs
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    name: app-network
