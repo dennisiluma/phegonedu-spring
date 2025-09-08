@@ -1,0 +1,31 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: 51.38.38.230
+          username: ubuntu
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            echo "Starting deployment..."
+            # Change to the project directory
+            cd /home/ubuntu/projects/phegonedu-spring
+            # Pull latest changes from the repository
+            git pull
+            # Build and deploy the application
+            docker compose up --build -d
+            echo "Deployment complete!"
+
