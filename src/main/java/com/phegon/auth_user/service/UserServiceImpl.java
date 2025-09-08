@@ -134,9 +134,6 @@ public class UserServiceImpl implements UserService {
         if (userDTO.getAbout() != null) {
             user.setAbout(userDTO.getAbout());
         }
-        if (userDTO.getPassword() != null) {
-            user.setPassword(passwordEncoder.encode(userDTO.getPassword()));
-        }
         user.setUpdatedAt(LocalDateTime.now());
 
         // Save the updated user

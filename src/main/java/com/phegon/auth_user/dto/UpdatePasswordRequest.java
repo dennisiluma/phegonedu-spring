@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UpdatePasswordRequest {
 
-    @NotBlank(message = "Old Password is required")
     private String oldPassword;
 
     @NotBlank(message = "New Password is required")

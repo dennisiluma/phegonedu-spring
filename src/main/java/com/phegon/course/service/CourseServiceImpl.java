@@ -507,7 +507,7 @@ public class CourseServiceImpl implements CourseService {
         Map<String, Object> adminTemplateVars = new HashMap<>();
         adminTemplateVars.put("courseTitle", course.getTitle());
         adminTemplateVars.put("instructorName", course.getInstructorName());
-        adminTemplateVars.put("reviewLink", baseUrl + "/admin/course-reviews" + courseId);
+        adminTemplateVars.put("reviewLink", baseUrl + "/admin/course-reviews");
         adminTemplateVars.put("dashboardLink", baseUrl + "/instructor/courses");
 
         NotificationDTO adminNotification = NotificationDTO.builder()
