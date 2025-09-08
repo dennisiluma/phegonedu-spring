@@ -27,6 +27,7 @@ public class Category {
     @NotBlank(message = "category is required")
     private String name; // Full-Stack, Frontend, Backend, DevOps, Mobile
 
+    @Column(length = 500)
     private String description;
 
     // Self-referencing relationship for parent category
