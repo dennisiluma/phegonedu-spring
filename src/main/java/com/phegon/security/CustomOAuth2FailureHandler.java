@@ -18,7 +18,7 @@ public class CustomOAuth2FailureHandler implements AuthenticationFailureHandler 
         System.out.println("OAuth2 authentication failed: " + exception.getMessage());
 
         // Redirect the user back to the frontend with an error query parameter
-        String redirectUrl = "http://localhost:4200/login?error=oauth_failed";
+        String redirectUrl = "https://phegon.com/login?error=oauth_failed";
         response.sendRedirect(redirectUrl);
     }
 }

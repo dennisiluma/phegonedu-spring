@@ -41,7 +41,7 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
             Long id = loginData.getId();
             String roles = String.join(",", loginData.getRoles());
 
-            String redirectUrl = "http://localhost:4200/courses"
+            String redirectUrl = "https://phegon.com/courses"
                     + "?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8)
                     + "&id=" + id
                     + "&roles=" + URLEncoder.encode(roles, StandardCharsets.UTF_8);
@@ -49,7 +49,7 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
             response.sendRedirect(redirectUrl);
         } else {
             // Fallback for other authentication types
-            response.sendRedirect("http://localhost:4200/courses");
+            response.sendRedirect("https://phegon.com/courses");
         }
     }
 }
