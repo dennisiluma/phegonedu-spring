@@ -218,7 +218,7 @@ public class CertificateServiceImpl implements CertificateService {
         String dateText = "Date: " + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"));
         g2d.drawString(dateText, 250, 900);
 
-        String instructorText = "Signature: John Doe (Lead Instructor)";
+        String instructorText = "Signature: Dennis Iluma (Director)";
         g2d.drawString(instructorText, width - g2d.getFontMetrics().stringWidth(instructorText) - 250, 900);
         g2d.dispose();
         return img;
