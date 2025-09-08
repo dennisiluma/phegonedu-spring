@@ -12,7 +12,6 @@ import com.phegon.exceptions.NotFoundException;
 import com.phegon.notification.dto.NotificationDTO;
 import com.phegon.notification.service.EmailService;
 import com.phegon.response.Response;
-import com.phegon.storage.cloudflare.r2.R2StorageServiceImpl;
 import com.phegon.storage.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +39,6 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
     private final EmailService emailService;
-    private final R2StorageServiceImpl r2StorageService;
     private final FileStorageService cloudFileStorageService;
 
 

@@ -4,6 +4,7 @@ import com.phegon.auth_user.entity.User;
 import com.phegon.auth_user.service.UserService;
 import com.phegon.cart.entity.Cart;
 import com.phegon.cart.repositories.CartRepository;
+import com.phegon.certificate.services.CertificateService;
 import com.phegon.course.entity.Coupon;
 import com.phegon.course.entity.Course;
 import com.phegon.course.repo.CouponRepository;
@@ -52,6 +53,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final PaystackService paystackService;
     private final CouponRepository couponRepository;
     private final EmailService emailService;
+    private final CertificateService certificateService;
 
 
     @Override
@@ -156,7 +158,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollment.updateProgress(totalLectures);
         enrollment.setLastAccessedAt(LocalDateTime.now());
 
-        enrollmentRepository.save(enrollment);
+        Enrollment updatedEnrollment = enrollmentRepository.save(enrollment);
+
+        if (updatedEnrollment.getCompletionStatus() == CompletionStatus.COMPLETED) {
+            certificateService.generateAndSaveCertificate(student, course);
+        }
 
         return Response.builder()
                 .statusCode(HttpStatus.OK.value())
@@ -193,6 +199,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public Response<?> updateCourseProgress(Long courseId, Integer progress) {
         User student = userService.getCurrentLoggedInUser();
 
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new NotFoundException("Course not found"));
+
         Enrollment enrollment = enrollmentRepository.findByStudentAndCourseId(student, courseId)
                 .orElseThrow(() -> new NotFoundException("Enrollment not found"));
 
@@ -207,6 +216,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         // Update completion status based on progress
         if (progress >= 100) {
             enrollment.setCompletionStatus(CompletionStatus.COMPLETED);
+            certificateService.generateAndSaveCertificate(student, course);
         } else if (progress > 0) {
             enrollment.setCompletionStatus(CompletionStatus.IN_PROGRESS);
         } else {
@@ -490,6 +500,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         emailService.sendEmail(enrollmentEmail);
     }
+
 
 }
 
