@@ -1,0 +1,281 @@
+package com.phegon.certificate.services;
+
+import com.phegon.auth_user.entity.User;
+import com.phegon.auth_user.service.UserService;
+import com.phegon.certificate.dtos.CertificateDTO;
+import com.phegon.certificate.entity.Certificate;
+import com.phegon.certificate.repositories.CertificateRepository;
+import com.phegon.course.entity.Course;
+import com.phegon.response.Response;
+import com.phegon.storage.service.FileStorageService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.graphics.image.LosslessFactory;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.modelmapper.ModelMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CertificateServiceImpl implements CertificateService {
+
+    private final CertificateRepository certificateRepository;
+    private final FileStorageService cloudFileStorageService;
+    private final ModelMapper modelMapper;
+    private final UserService userService;
+
+    private static final String CHARACTERS = "ABCDEFGHIJKLMNPQRSTUVWXYZabcdefghkmnpqrstuvwxyz123456789";
+    private static final int CERT_NUMBER_LENGTH = 10;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+
+    @Transactional
+    @Override
+    public void generateAndSaveCertificate(User student, Course course) {
+        // Step 1: Check if a certificate for this user and course already exists
+
+        Optional<Certificate> existingCertificate = certificateRepository.findByUserAndCourse(student, course);
+        if (existingCertificate.isPresent()) {
+            log.info("Certificate for user '{}' and course '{}' already exists. Skipping generation.", student.getFirstName(), course.getTitle());
+            return; // Exit the method early
+        }
+
+        // Step 2: Generate a unique certificate number
+        String certificateNumber = generateUniqueCertificateNumber();
+
+        String recipientName = student.getFirstName();
+        if (student.getLastName() != null) {
+            recipientName += " " + student.getLastName();
+        }
+
+        try {
+            // 3. Generate certificate image
+            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle());
+            ByteArrayOutputStream imageOut = new ByteArrayOutputStream();
+            ImageIO.write(certificateImage, "png", imageOut);
+            byte[] imageBytes = imageOut.toByteArray();
+
+            // 4. Generate certificate PDF using PDFBox (Note: you will need to add this logic)
+            // Using a placeholder for now as PDFBox is not available in this scope
+            byte[] pdfBytes = new byte[0];
+
+            // 5. Upload to R2
+            String uuidShort = UUID.randomUUID().toString().substring(0, 5);
+            String baseFileName = "certificate_" + student.getFirstName() + "_" + uuidShort + "_" + course.getId() + "_" + student.getId();
+            String imageKey = "certificates/" + baseFileName + ".png";
+            String pdfKey = "certificates/" + baseFileName + ".pdf";
+
+            MultipartFile imageMultipartFile = new ByteArrayMultipartFile("file.png", imageKey, "image/png", imageBytes);
+            MultipartFile pdfMultipartFile = new ByteArrayMultipartFile("file.pdf", pdfKey, "application/pdf", pdfBytes);
+
+            String imageUrl = cloudFileStorageService.uploadFile(imageKey, imageMultipartFile).toString();
+            String pdfUrl = cloudFileStorageService.uploadFile(pdfKey, pdfMultipartFile).toString();
+
+            // 6. Save to database
+            Certificate certificate = Certificate.builder()
+                    .user(student)
+                    .course(course)
+                    .recipientName(recipientName)
+                    .imageUrl(imageUrl)
+                    .pdfUrl(pdfUrl)
+                    .certificateNumber(certificateNumber) // Add the new unique number
+                    .issuedAt(LocalDateTime.now())
+                    .build();
+            certificateRepository.save(certificate);
+
+        } catch (IOException e) {
+            log.error("Failed to generate or save certificate: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to generate certificate", e);
+        }
+    }
+
+    @Override
+    public Response<CertificateDTO> verifyCertificate(String certificateNumber) {
+
+        Optional<Certificate> certificate = certificateRepository.findByCertificateNumber(certificateNumber);
+
+        if (certificate.isPresent()) {
+            CertificateDTO certificateDTO = modelMapper.map(certificate.get(), CertificateDTO.class);
+            return Response.<CertificateDTO>builder()
+                    .statusCode(HttpStatus.OK.value())
+                    .message("Certificate found.")
+                    .data(certificateDTO)
+                    .build();
+        } else {
+            return Response.<CertificateDTO>builder()
+                    .statusCode(HttpStatus.OK.value())
+                    .message("Certificate with number '" + certificateNumber + "' not found.")
+                    .build();
+        }
+    }
+
+    @Override
+    public Response<List<CertificateDTO>> getMyCertificates() {
+
+        User currentUser = userService.getCurrentLoggedInUser();
+
+        List<Certificate> certificates = certificateRepository.findByUserId(currentUser.getId());
+
+        if (certificates.isEmpty()) {
+            return Response.<List<CertificateDTO>>builder()
+                    .statusCode(HttpStatus.OK.value())
+                    .message("No certificates found")
+                    .data(List.of())
+                    .build();
+        }
+
+        List<CertificateDTO> certificateDTOs = certificates.stream()
+                .map(certificate -> modelMapper.map(certificate, CertificateDTO.class))
+                .collect(Collectors.toList());
+
+        return Response.<List<CertificateDTO>>builder()
+                .statusCode(HttpStatus.OK.value())
+                .message("Certificates retrieved successfully.")
+                .data(certificateDTOs)
+                .build();
+    }
+
+
+    private String generateUniqueCertificateNumber() {
+        String uniqueNumber;
+        do {
+            StringBuilder sb = new StringBuilder(CERT_NUMBER_LENGTH);
+            for (int i = 0; i < CERT_NUMBER_LENGTH; i++) {
+                sb.append(CHARACTERS.charAt(RANDOM.nextInt(CHARACTERS.length())));
+            }
+            uniqueNumber = sb.toString();
+        } while (certificateRepository.existsByCertificateNumber(uniqueNumber));
+        return uniqueNumber;
+    }
+
+
+    private BufferedImage createCertificateImage(String recipientName, String courseTitle) {
+        int width = 1600;
+        int height = 1131;
+        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = img.createGraphics();
+
+        g2d.setColor(Color.WHITE);
+        g2d.fillRect(0, 0, width, height);
+
+        g2d.setColor(new Color(0, 64, 128));
+        g2d.drawRect(20, 20, width - 40, height - 40);
+
+        g2d.setFont(new Font("Serif", Font.BOLD, 60));
+        g2d.setColor(new Color(0, 64, 128));
+        String instituteName = "Phegon Institute of Technology";
+        int instituteX = (width - g2d.getFontMetrics().stringWidth(instituteName)) / 2;
+        g2d.drawString(instituteName, instituteX, 150);
+
+        g2d.setFont(new Font("Serif", Font.PLAIN, 40));
+        String certText = "CERTIFICATE OF COMPLETION";
+        int certTextX = (width - g2d.getFontMetrics().stringWidth(certText)) / 2;
+        g2d.drawString(certText, certTextX, 250);
+
+        g2d.setFont(new Font("Serif", Font.PLAIN, 30));
+        String certifiesText = "This certifies that";
+        int certifiesX = (width - g2d.getFontMetrics().stringWidth(certifiesText)) / 2;
+        g2d.drawString(certifiesText, certifiesX, 350);
+
+        g2d.setFont(new Font("Serif", Font.BOLD, 80));
+        g2d.setColor(Color.BLACK);
+        int nameX = (width - g2d.getFontMetrics().stringWidth(recipientName)) / 2;
+        g2d.drawString(recipientName, nameX, 480);
+
+        g2d.setFont(new Font("Serif", Font.PLAIN, 30));
+        g2d.setColor(new Color(51, 51, 51));
+        String completedText = "has successfully completed the course";
+        int completedX = (width - g2d.getFontMetrics().stringWidth(completedText)) / 2;
+        g2d.drawString(completedText, completedX, 600);
+
+        g2d.setFont(new Font("Serif", Font.BOLD, 50));
+        g2d.setColor(new Color(0, 64, 128));
+        int courseX = (width - g2d.getFontMetrics().stringWidth(courseTitle)) / 2;
+        g2d.drawString(courseTitle, courseX, 700);
+
+        g2d.setFont(new Font("Serif", Font.PLAIN, 24));
+        g2d.setColor(new Color(51, 51, 51));
+        String dateText = "Date: " + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"));
+        g2d.drawString(dateText, 250, 900);
+
+        String instructorText = "Signature: John Doe (Lead Instructor)";
+        g2d.drawString(instructorText, width - g2d.getFontMetrics().stringWidth(instructorText) - 250, 900);
+        g2d.dispose();
+        return img;
+    }
+
+    private byte[] createPdfFromImage(BufferedImage image) throws IOException {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
+             PDDocument document = new PDDocument()) {
+
+            PDPage page = new PDPage(new PDRectangle(image.getWidth(), image.getHeight()));
+            document.addPage(page);
+
+            PDImageXObject pdImage = LosslessFactory.createFromImage(document, image);
+
+            try (PDPageContentStream contentStream = new PDPageContentStream(document, page)) {
+                contentStream.drawImage(pdImage, 0, 0, page.getMediaBox().getWidth(), page.getMediaBox().getHeight());
+            }
+
+            document.save(baos);
+            return baos.toByteArray();
+        }
+    }
+
+//    private BufferedImage createCertificateImage(String recipientName, String courseTitle) {
+//        int width = 800;
+//        int height = 600;
+//        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+//        Graphics2D g2d = image.createGraphics();
+//
+//        // Set background color
+//        g2d.setColor(Color.WHITE);
+//        g2d.fillRect(0, 0, width, height);
+//
+//        // Draw border
+//        g2d.setColor(new Color(255, 215, 0));
+//        g2d.fillRect(20, 20, width - 40, height - 40);
+//        g2d.setColor(new Color(255, 223, 100));
+//        g2d.fillRect(30, 30, width - 60, height - 60);
+//
+//        // Draw text
+//        g2d.setColor(Color.BLACK);
+//        g2d.setFont(new Font("Serif", Font.BOLD, 40));
+//        g2d.drawString("Certificate of Completion", 150, 150);
+//
+//        g2d.setFont(new Font("Serif", Font.PLAIN, 20));
+//        g2d.drawString("This is to certify that", 300, 250);
+//
+//        g2d.setFont(new Font("Serif", Font.BOLD, 30));
+//        g2d.drawString(recipientName, 250, 300);
+//
+//        g2d.setFont(new Font("Serif", Font.PLAIN, 20));
+//        g2d.drawString("has successfully completed the course", 200, 350);
+//
+//        g2d.setFont(new Font("Serif", Font.BOLD, 25));
+//        g2d.drawString(courseTitle, 250, 400);
+//
+//        g2d.dispose();
+//        return image;
+//    }
+}

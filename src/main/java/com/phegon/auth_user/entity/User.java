@@ -1,6 +1,7 @@
 package com.phegon.auth_user.entity;
 
 import com.phegon.cart.entity.Cart;
+import com.phegon.certificate.entity.Certificate;
 import com.phegon.enums.AuthProvider;
 import com.phegon.role.entity.Role;
 import jakarta.persistence.*;
@@ -53,7 +54,8 @@ public class User {
     // Initialize the list to prevent NullPointerExceptions when adding links
     private List<UserSocialLink> userLinks = new ArrayList<>();
 
-
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Certificate> certificates = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
