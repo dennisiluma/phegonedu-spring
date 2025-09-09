@@ -1,6 +1,5 @@
 package com.phegon.transaction.repo;
 
-import com.phegon.enums.PaymentStatus;
 import com.phegon.transaction.entity.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,12 +13,6 @@ import java.util.Optional;
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
     Optional<Transaction> findByTxRef(String txRef);
-
-    Optional<Transaction> findByTransactionId(String transactionId);
-
-    List<Transaction> findByUser_IdAndStatus(Long userId, PaymentStatus status);
-
-    boolean existsByTransactionIdAndTxRefAndStatus(String transactionId, String txRef, PaymentStatus status);
 
     @Query("SELECT t FROM Transaction t " +
             "WHERE (:couponCode IS NULL OR t.couponCode = :couponCode)")

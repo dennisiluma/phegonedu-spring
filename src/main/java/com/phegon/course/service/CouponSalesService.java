@@ -118,8 +118,6 @@ public class CouponSalesService {
     @Transactional(readOnly = true)
     public Response<Page<CouponSalesSummary>> getCouponSalesSummary(int page, int size) {
 
-        log.info("Inside getCouponSalesSummary()");
-
         // Validate inputs
         if (page < 0) throw new BadRequestException("Page number cannot be negative");
         if (size < 1 || size > 100) throw new BadRequestException("Page size must be between 1 and 100");
@@ -136,6 +134,4 @@ public class CouponSalesService {
                 .data(result)
                 .build();
     }
-
-
 }

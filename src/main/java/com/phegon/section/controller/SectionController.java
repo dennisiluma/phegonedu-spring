@@ -26,7 +26,6 @@ public class SectionController {
     @PostMapping
     @PreAuthorize("hasAuthority('INSTRUCTOR')")
     public ResponseEntity<Response<SectionDTO>> createSection(@RequestBody SectionDTO sectionDTO) {
-        System.out.println("CREATE SECTION CALLED");
         return ResponseEntity.ok(sectionService.createSection(sectionDTO));
     }
 

@@ -75,9 +75,6 @@ public class PaystackServiceImpl implements PaystackService {
                                             PaymentCurrency currency,
                                             String couponCode) {
 
-        log.info("Inside Paystack initiatePayment() for courses: {}", courseIds);
-
-
         couponCode = StringUtils.hasText(couponCode) ? couponCode.trim() : null;
 
         User user = userService.getCurrentLoggedInUser();
@@ -135,8 +132,6 @@ public class PaystackServiceImpl implements PaystackService {
             if (responseEntity.getStatusCode() == HttpStatus.OK && responseEntity.getBody() != null && responseEntity.getBody().isStatus()) {
                 InitializePaymentResponseData paystackData = responseEntity.getBody().getData();
 
-                log.info("PAYSTACK INTIALIZATION RESPONSE: {}", paystackData);
-
                 Transaction transaction = Transaction.builder()
                         .user(user)
                         .txRef(txRef)
@@ -193,10 +188,6 @@ public class PaystackServiceImpl implements PaystackService {
                     enrollmentRepository.saveAll(enrollments);
                 }
 
-
-                log.info("Paystack transaction initialized for user {}. Reference: {}. Auth URL: {}",
-                        user.getEmail(), txRef, paystackData.getAuthorizationUrl());
-
                 return Response.<String>builder()
                         .statusCode(HttpStatus.OK.value())
                         .message("Payment initialized successfully. Redirect to authorization URL.")
@@ -222,7 +213,6 @@ public class PaystackServiceImpl implements PaystackService {
     @Override
     @Transactional
     public Response<Boolean> verifyPayment(String txRef) {
-        log.info("Verifying Paystack transaction with reference: {}", txRef);
 
         Transaction transaction = transactionRepository.findByTxRef(txRef)
                 .orElse(null);
@@ -237,10 +227,9 @@ public class PaystackServiceImpl implements PaystackService {
         }
 
         if (transaction.getStatus() == PaymentStatus.SUCCESS) {
-            log.info("Transaction {} already verified as SUCCESS. Skipping re-verification.", txRef);
             return Response.<Boolean>builder()
                     .statusCode(HttpStatus.OK.value())
-                    .message("Payment verified and successfully Completed.")
+                    .message("Payment already verified.")
                     .data(true)
                     .build();
         }
@@ -260,8 +249,6 @@ public class PaystackServiceImpl implements PaystackService {
             if (responseEntity.getStatusCode() == HttpStatus.OK && responseEntity.getBody() != null && responseEntity.getBody().isStatus()) {
 
                 VerifyPaymentResponseData paystackData = responseEntity.getBody().getData();
-
-                log.info("Response from payment verification from paystack: " + paystackData);
 
                 // Corrected line: Specify scale (2 for currency) and RoundingMode
                 BigDecimal verifiedAmountMajorUnit = new BigDecimal(paystackData.getAmount())
@@ -338,13 +325,6 @@ public class PaystackServiceImpl implements PaystackService {
     @Transactional
     public void handleWebhookNotification(String payload, Map<String, String> headers) {
 
-        log.info("Received Paystack Webhook Notification.");
-        log.info("Headers coming in: {}", headers);
-        log.info("Payload coming in: {}", payload);
-
-        System.out.println(headers);
-        System.out.println(payload);
-
         String paystackSignature = headers.get("X-Paystack-Signature");
         System.out.println(paystackSignature);
 
@@ -352,7 +332,6 @@ public class PaystackServiceImpl implements PaystackService {
             log.error("Webhook received without X-Paystack-Signature not present");
             throw new SecurityException("Webhook signature missing or secret not configured.");
         }
-
 
         try {
             String computedSignature = hmacSha512(paystackWebhookSecret, payload);
@@ -368,7 +347,6 @@ public class PaystackServiceImpl implements PaystackService {
         PaystackWebhookEvent event;
         try {
             event = objectMapper.readValue(payload, PaystackWebhookEvent.class);
-            log.info("Parsed webhook event: {}", event.getEvent());
         } catch (Exception e) {
             log.error("Error parsing Paystack webhook payload: {}", e.getMessage(), e);
             throw new IllegalArgumentException("Invalid webhook payload.", e);
@@ -377,7 +355,7 @@ public class PaystackServiceImpl implements PaystackService {
         String txRef = event.getData().getReference();
 
         if (txRef == null || txRef.isEmpty()) {
-            log.warn("Webhook event for unknown transaction (missing reference). Event: {}", event.getEvent());
+            log.warn("Webhook request event missing reference. Event: {}", event.getEvent());
             return;
         }
 
@@ -439,7 +417,6 @@ public class PaystackServiceImpl implements PaystackService {
 
                 //SEND ENROLEMENT EMAIL
             });
-            log.info("Enrollments updated to COMPLETED for transaction {} and user {}", txRef, transaction.getUser().getEmail());
 
             // 2. Send payment success email (receipt)
             sendPaymentSuccessEmail(transaction, enrollments, numberOfEnrollments);
@@ -462,15 +439,6 @@ public class PaystackServiceImpl implements PaystackService {
         }
     }
 
-    /**
-     * Sends a payment success email to the user.
-     * The email content adapts based on whether a single course or multiple courses were purchased.
-     * Uses a single template for all currencies by passing the currency symbol.
-     *
-     * @param transaction         The transaction object.
-     * @param enrollments         List of enrollments associated with the transaction.
-     * @param numberOfEnrollments The count of enrollments.
-     */
     private void sendPaymentSuccessEmail(Transaction transaction, List<Enrollment> enrollments, int numberOfEnrollments) {
         Map<String, Object> templateVariables = new HashMap<>();
         templateVariables.put("name", transaction.getUser().getFirstName());
@@ -515,15 +483,7 @@ public class PaystackServiceImpl implements PaystackService {
         emailService.sendEmail(paymentEmail);
     }
 
-    /**
-     * Sends a payment failed email to the user.
-     * The email content adapts based on whether a single course or multiple courses were part of the failed transaction.
-     * Uses a single template and passes the currency symbol if an expected amount is displayed.
-     *
-     * @param transaction         The transaction object.
-     * @param enrollments         List of enrollments associated with the transaction.
-     * @param numberOfEnrollments The count of enrollments.
-     */
+
     private void sendPaymentFailedEmail(Transaction transaction, List<Enrollment> enrollments, int numberOfEnrollments) {
 
         Map<String, Object> templateVariables = new HashMap<>();
@@ -622,6 +582,5 @@ public class PaystackServiceImpl implements PaystackService {
         }
         return sb.toString();
     }
-
 
 }

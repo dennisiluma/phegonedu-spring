@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -44,7 +45,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final ModelMapper modelMapper;
     private final UserService userService;
 
-    private static final String CHARACTERS = "ABCDEFGHIJKLMNPQRSTUVWXYZabcdefghkmnpqrstuvwxyz123456789";
+
+    private static final String CHARACTERS = "0123456789";
     private static final int CERT_NUMBER_LENGTH = 10;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -237,22 +239,40 @@ public class CertificateServiceImpl implements CertificateService {
         String dateText = "Date: " + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"));
         g2d.drawString(dateText, 250, 900);
 
-        // Signature Line
-        g2d.drawLine(width - g2d.getFontMetrics().stringWidth("Dennis Iluma (Director)") - 250, 890, width - 250, 890);
-
         // Instructor Name/Title
         String instructorText = "Dennis Iluma (Director)";
-        g2d.drawString(instructorText, width - g2d.getFontMetrics().stringWidth(instructorText) - 250, 920);
+        int instructorX = width - g2d.getFontMetrics().stringWidth(instructorText) - 250;
+        int instructorY = 920;
+
+        // Load and draw the signature image
+        try {
+            // Use ClassLoader to read the image from the resources folder
+            BufferedImage signature = ImageIO.read(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream("signatures/dennis_signature.png")));
+            if (signature != null) {
+                // Adjust the Y-coordinate to place the signature above the name
+                g2d.drawImage(signature, instructorX, instructorY - signature.getHeight() - 10, null);
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            // Log the error if the image cannot be loaded
+            log.error("Failed to load signature image: {}", e.getMessage());
+            // Fallback: draw the signature line if the image fails to load
+            g2d.drawLine(instructorX, instructorY - 30, instructorX + g2d.getFontMetrics().stringWidth(instructorText), instructorY - 30);
+        }
+
+        g2d.drawString(instructorText, instructorX, instructorY);
 
         g2d.dispose();
         return img;
     }
-
-//    private BufferedImage createCertificateImage(String recipientName, String courseTitle) {
+//    private BufferedImage createCertificateImage(String recipientName, String courseTitle, String certificateNumber) {
 //        int width = 1600;
 //        int height = 1131;
 //        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 //        Graphics2D g2d = img.createGraphics();
+//
+//        // Enable anti-aliasing for smoother text rendering
+//        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+//        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 //
 //        g2d.setColor(Color.WHITE);
 //        g2d.fillRect(0, 0, width, height);
@@ -260,48 +280,70 @@ public class CertificateServiceImpl implements CertificateService {
 //        g2d.setColor(new Color(0, 64, 128));
 //        g2d.drawRect(20, 20, width - 40, height - 40);
 //
+//        // --- Unique Certificate Number (Top Right) ---
+//        g2d.setFont(new Font("Serif", Font.BOLD, 28));
+//        g2d.setColor(new Color(0, 64, 128));
+//        String certNumberDisplay = "Certificate No: " + certificateNumber;
+//        int certNumberX = width - g2d.getFontMetrics().stringWidth(certNumberDisplay) - 50;
+//        g2d.drawString(certNumberDisplay, certNumberX, 70);
+//
+//        // --- Institute Name ---
 //        g2d.setFont(new Font("Serif", Font.BOLD, 60));
 //        g2d.setColor(new Color(0, 64, 128));
 //        String instituteName = "Phegon Institute of Technology";
 //        int instituteX = (width - g2d.getFontMetrics().stringWidth(instituteName)) / 2;
 //        g2d.drawString(instituteName, instituteX, 150);
 //
+//        // --- Certificate of Completion ---
 //        g2d.setFont(new Font("Serif", Font.PLAIN, 40));
 //        String certText = "CERTIFICATE OF COMPLETION";
 //        int certTextX = (width - g2d.getFontMetrics().stringWidth(certText)) / 2;
 //        g2d.drawString(certText, certTextX, 250);
 //
+//        // --- Certifies that ---
 //        g2d.setFont(new Font("Serif", Font.PLAIN, 30));
 //        String certifiesText = "This certifies that";
 //        int certifiesX = (width - g2d.getFontMetrics().stringWidth(certifiesText)) / 2;
 //        g2d.drawString(certifiesText, certifiesX, 350);
 //
+//        // --- Recipient Name ---
 //        g2d.setFont(new Font("Serif", Font.BOLD, 80));
 //        g2d.setColor(Color.BLACK);
 //        int nameX = (width - g2d.getFontMetrics().stringWidth(recipientName)) / 2;
 //        g2d.drawString(recipientName, nameX, 480);
 //
+//        // --- Has successfully completed ---
 //        g2d.setFont(new Font("Serif", Font.PLAIN, 30));
 //        g2d.setColor(new Color(51, 51, 51));
 //        String completedText = "has successfully completed the course";
 //        int completedX = (width - g2d.getFontMetrics().stringWidth(completedText)) / 2;
 //        g2d.drawString(completedText, completedX, 600);
 //
+//        // --- Course Title ---
 //        g2d.setFont(new Font("Serif", Font.BOLD, 50));
 //        g2d.setColor(new Color(0, 64, 128));
 //        int courseX = (width - g2d.getFontMetrics().stringWidth(courseTitle)) / 2;
 //        g2d.drawString(courseTitle, courseX, 700);
 //
+//        // --- Date and Signature ---
 //        g2d.setFont(new Font("Serif", Font.PLAIN, 24));
 //        g2d.setColor(new Color(51, 51, 51));
+//
+//        // Date
 //        String dateText = "Date: " + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"));
 //        g2d.drawString(dateText, 250, 900);
 //
-//        String instructorText = "Signature: Dennis Iluma (Director)";
-//        g2d.drawString(instructorText, width - g2d.getFontMetrics().stringWidth(instructorText) - 250, 900);
+//        // Signature Line
+//        g2d.drawLine(width - g2d.getFontMetrics().stringWidth("Dennis Iluma (Director)") - 250, 890, width - 250, 890);
+//
+//        // Instructor Name/Title
+//        String instructorText = "Dennis Iluma (Director)";
+//        g2d.drawString(instructorText, width - g2d.getFontMetrics().stringWidth(instructorText) - 250, 920);
+//
 //        g2d.dispose();
 //        return img;
 //    }
+
 
     private byte[] createPdfFromImage(BufferedImage image) throws IOException {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -321,40 +363,4 @@ public class CertificateServiceImpl implements CertificateService {
         }
     }
 
-//    private BufferedImage createCertificateImage(String recipientName, String courseTitle) {
-//        int width = 800;
-//        int height = 600;
-//        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-//        Graphics2D g2d = image.createGraphics();
-//
-//        // Set background color
-//        g2d.setColor(Color.WHITE);
-//        g2d.fillRect(0, 0, width, height);
-//
-//        // Draw border
-//        g2d.setColor(new Color(255, 215, 0));
-//        g2d.fillRect(20, 20, width - 40, height - 40);
-//        g2d.setColor(new Color(255, 223, 100));
-//        g2d.fillRect(30, 30, width - 60, height - 60);
-//
-//        // Draw text
-//        g2d.setColor(Color.BLACK);
-//        g2d.setFont(new Font("Serif", Font.BOLD, 40));
-//        g2d.drawString("Certificate of Completion", 150, 150);
-//
-//        g2d.setFont(new Font("Serif", Font.PLAIN, 20));
-//        g2d.drawString("This is to certify that", 300, 250);
-//
-//        g2d.setFont(new Font("Serif", Font.BOLD, 30));
-//        g2d.drawString(recipientName, 250, 300);
-//
-//        g2d.setFont(new Font("Serif", Font.PLAIN, 20));
-//        g2d.drawString("has successfully completed the course", 200, 350);
-//
-//        g2d.setFont(new Font("Serif", Font.BOLD, 25));
-//        g2d.drawString(courseTitle, 250, 400);
-//
-//        g2d.dispose();
-//        return image;
-//    }
 }

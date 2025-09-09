@@ -6,7 +6,6 @@ import com.phegon.category.repo.CategoryRepository;
 import com.phegon.exceptions.NotFoundException;
 import com.phegon.response.Response;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;

@@ -60,9 +60,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public Response<?> registerUser(RegistrationRequest registrationRequest) {
 
-        log.info("INSIDE registerUser()");
-
-
         if (registrationRequest.getCountry() == null || registrationRequest.getCountry().isBlank()) {
             registrationRequest.setCountry("Nigeria");
         }
@@ -181,8 +178,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public Response<LoginResponse> loginUser(LoginRequest loginRequest) {
 
-        log.info("INSIDE loginUser()");
-
         // Find the user by email
         User user = userRepository.findByEmail(loginRequest.getEmail())
                 .orElseThrow(() -> new NotFoundException("Account not found for the email: " + loginRequest.getEmail()));
@@ -225,8 +220,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public Response<?> forgetPassword(String email) {
-
-        log.info("INSIDE forgetPassword()");
 
         // Find user by email
         User user = userRepository.findByEmail(email)
@@ -272,8 +265,6 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public Response<?> updatePasswordViaResetCode(String code, String newPassword) {
-
-        log.info("INSIDE updatePasswordViaResetCode()");
 
         // Find and validate code
         PasswordResetCode resetCode = passwordResetCodeRepository.findByCode(code)
@@ -326,21 +317,12 @@ public class AuthServiceImpl implements AuthService {
                     .build();
         }
 
-        System.out.println("Inside loginRegisterByGoogleOAuth2()");
-
         OAuth2User oAuth2User = auth2AuthenticationToken.getPrincipal();
         String email = oAuth2User.getAttribute("email");
-        String name = oAuth2User.getAttribute("name");
 
         String firstName = oAuth2User.getAttribute("given_name");
         String lastName = oAuth2User.getAttribute("family_name");
-        String locale = oAuth2User.getAttribute("locale");
 
-        log.info("USER Email FROM GOOGLE IS {}", email);
-        log.info("USER Name from GOOGLE IS {}", name);
-        log.info("USER First Name from GOOGLE IS {}", firstName);
-        log.info("USER Last Name from GOOGLE IS {}", lastName);
-        log.info("USER Locale from GOOGLE IS {}", locale);
 
         User user = userRepository.findByEmail(email).orElse(null);
 
@@ -386,73 +368,6 @@ public class AuthServiceImpl implements AuthService {
                 .data(loginData)
                 .build();
     }
-
-
-//
-//    @Override
-//    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
-//
-//
-//        System.out.println("Inside loginRegisterByGoogleOAuth2()");
-//
-//        OAuth2User oAuth2User = auth2AuthenticationToken.getPrincipal();
-//        String email = oAuth2User.getAttribute("email");
-//        String name = oAuth2User.getAttribute("name");
-//
-//        String firstName = oAuth2User.getAttribute("given_name");
-//        String lastName = oAuth2User.getAttribute("family_name");
-//        String locale = oAuth2User.getAttribute("locale");
-//
-//        log.info("USER Email FROM GOOGLE IS {}", email);
-//        log.info("USER Name from GOOGLE IS {}", name);
-//        log.info("USER First Name from GOOGLE IS {}", firstName);
-//        log.info("USER Last Name from GOOGLE IS {}", lastName);
-//        log.info("USER Locale from GOOGLE IS {}", locale);
-//
-//        User user = userRepository.findByEmail(email).orElse(null);
-//
-//        if (user == null) {
-//            List<Role> userRoles;
-//            Role defaultRole = roleRepository.findByName("STUDENT")
-//                    .orElseThrow(() -> new NotFoundException("Default STUDENT role Not Found"));
-//
-//            userRoles = List.of(defaultRole);
-//
-//            assert email != null;
-//            User userToSave = User.builder()
-//                    .firstName(firstName)
-//                    .lastName(lastName)
-//                    .email(email.toLowerCase())
-//                    .roles(userRoles)
-//                    .isActive(true)
-//                    .authProvider(AuthProvider.GOOGLE)
-//                    .createdAt(LocalDateTime.now())
-//                    .updatedAt(LocalDateTime.now())
-//                    .build();
-//
-//            user = userRepository.save(userToSave);
-//        }
-//
-//        String token = jwtUtils.generateToken(user.getEmail());
-//
-//        List<String> roleNames = user.getRoles().stream()
-//                .map(Role::getName)
-//                .collect(Collectors.toList());
-//
-//        LoginResponse loginData = LoginResponse.builder()
-//                .token(token)
-//                .id(user.getId())
-//                .currencyPrefix(user.getCurrencyPrefix())
-//                .country(user.getCountry())
-//                .roles(roleNames)
-//                .build();
-//
-//        return Response.<LoginResponse>builder()
-//                .statusCode(HttpStatus.OK.value())
-//                .message("Login Successful")
-//                .data(loginData)
-//                .build();
-//    }
 
 
     private LocalDateTime calculateExpiryDate() {

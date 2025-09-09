@@ -20,7 +20,6 @@ public class ReviewController {
     @PostMapping
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Response<ReviewDTO>> createReview(@RequestBody ReviewDTO reviewDTO) {
-        System.out.println(reviewDTO.toString());
         return ResponseEntity.ok(reviewService.createReview(reviewDTO));
     }
 

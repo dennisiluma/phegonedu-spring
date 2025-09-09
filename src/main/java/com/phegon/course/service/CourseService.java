@@ -19,8 +19,6 @@ public interface CourseService {
 
     Response<?> deleteCourse(Long id);
 
-    Response<CourseDTO> getCourseDetails(Long courseId);
-
     Response<Page<CourseDTO>> getAndSearchAllCourses(String searchTerm, Long categoryId, int page, int size, CourseStatus status);
 
     Response<?> uploadCourseCoverPicture(MultipartFile multipartFile, Long courseId);

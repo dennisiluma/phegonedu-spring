@@ -23,18 +23,15 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Response<RoleDTO> createRole(RoleDTO roleDTO) {
-        // Check if a role with the same name already exists
+
         if (roleRepository.findByName(roleDTO.getName()).isPresent()) {
             throw new BadRequestException("Role with name " + roleDTO.getName() + " already exists");
         }
 
-        // Convert DTO to entity
         Role role = modelMapper.map(roleDTO, Role.class);
 
-        // Save the role
         Role savedRole = roleRepository.save(role);
 
-        // Convert the saved entity back to DTO
         RoleDTO savedRoleDTO = modelMapper.map(savedRole, RoleDTO.class);
 
         return Response.<RoleDTO>builder()
@@ -46,17 +43,14 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Response<RoleDTO> updateRole(RoleDTO roleDTO) {
-        // Find the role by ID
+
         Role role = roleRepository.findById(roleDTO.getId())
                 .orElseThrow(() -> new NotFoundException("Role not found"));
 
-        // Update the role name
         role.setName(roleDTO.getName());
 
-        // Save the updated role
         Role updatedRole = roleRepository.save(role);
 
-        // Convert the updated entity back to DTO
         RoleDTO updatedRoleDTO = modelMapper.map(updatedRole, RoleDTO.class);
 
         return Response.<RoleDTO>builder()
@@ -68,11 +62,10 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Response<RoleDTO> getRoleById(Long id) {
-        // Find the role by ID
+
         Role role = roleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Role not found with ID: " + id));
 
-        // Convert the entity to DTO
         RoleDTO roleDTO = modelMapper.map(role, RoleDTO.class);
 
         return Response.<RoleDTO>builder()
@@ -84,10 +77,9 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public Response<List<RoleDTO>> getAllRoles() {
-        // Fetch all roles
+
         List<Role> roles = roleRepository.findAll();
 
-        // Convert entities to DTOs
         List<RoleDTO> roleDTOs = roles.stream()
                 .map(role -> modelMapper.map(role, RoleDTO.class))
                 .collect(Collectors.toList());
@@ -102,13 +94,10 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public Response<?> deleteRole(Long id) {
 
-        // Check if the role exists
-
         if (!roleRepository.existsById(id)) {
             throw new NotFoundException("Role not found with ID: " + id);
         }
 
-        // Delete the role
         roleRepository.deleteById(id);
 
         return Response.builder()
@@ -116,5 +105,4 @@ public class RoleServiceImpl implements RoleService {
                 .message("Role Deleted Successfully")
                 .build();
     }
-
 }

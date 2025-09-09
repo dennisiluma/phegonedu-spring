@@ -50,7 +50,6 @@ public class ContentUploadServiceImpl implements ContentUploadService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Override
     public void processUploadAsync(FileUploadRequest uploadRequest) {
-        log.info("Inside ContentUploadServiceImpl processUploadAsync()");
         try {
             // Convert to MultipartFile
             MultipartFile file = new InMemoryMultipartFile(
@@ -77,8 +76,6 @@ public class ContentUploadServiceImpl implements ContentUploadService {
     //    @Override
     public Response<String> uploadContent(MultipartFile file, Long lectureId, ContentType contentType) {
 
-        log.info("Inside ContentUploadServiceImpl uploadContent()");
-
         if (file.isEmpty()) throw new BadRequestException("File is empty");
 
         Lecture lecture = lectureRepository.findById(lectureId)
@@ -88,7 +85,6 @@ public class ContentUploadServiceImpl implements ContentUploadService {
         // Delete existing lecture from storage
         if (lecture.getContentUrl() != null && !lecture.getContentUrl().isBlank()) {
             try {
-                log.info("Existing lecture url is: {}", lecture.getContentUrl());
                 cloudFileStorageService.deleteFileByUrl(lecture.getContentUrl());
             } catch (Exception e) {
                 log.warn("Could not delete old file: {}", e.getMessage());
@@ -169,7 +165,6 @@ public class ContentUploadServiceImpl implements ContentUploadService {
 
     private Duration getVideoDuration(InputStream videoStream) {
 
-        log.info("inside getVideoDuration()");
         FFmpegLogSilencer.silence();
 
         Path tempFile = null;
