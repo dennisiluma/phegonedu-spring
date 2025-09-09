@@ -239,25 +239,62 @@ public class CertificateServiceImpl implements CertificateService {
         String dateText = "Date: " + LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, yyyy"));
         g2d.drawString(dateText, 250, 900);
 
-        // Instructor Name/Title
-        String instructorText = "Dennis Iluma (Director)";
-        int instructorX = width - g2d.getFontMetrics().stringWidth(instructorText) - 250;
+        // Instructor Name
+        String instructorText = "Dennis Iluma";
+        int instructorX = width - g2d.getFontMetrics().stringWidth("Dennis Iluma (Director)") - 250;
         int instructorY = 920;
+        g2d.drawString(instructorText, instructorX, instructorY);
 
+        // Instructor Title on a new line
+        String instructorTitle = "(Director)";
+        // Use FontMetrics to calculate the vertical spacing
+        int lineHeight = g2d.getFontMetrics().getHeight();
+        g2d.drawString(instructorTitle, instructorX, instructorY + lineHeight);
+
+
+        // Load and draw the signature image
         // Load and draw the signature image
         try {
             // Use ClassLoader to read the image from the resources folder
+            // The Objects.requireNonNull is good for early detection if the resource is missing
             BufferedImage signature = ImageIO.read(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream("signatures/dennis_signature.png")));
             if (signature != null) {
-                // Adjust the Y-coordinate to place the signature above the name
-                g2d.drawImage(signature, instructorX, instructorY - signature.getHeight() - 10, null);
+                // Calculate optimal signature width and height
+                // Let's assume a desired signature width, and scale height proportionally
+                // You might need to adjust signatureWidth and padding based on your image
+                int desiredSignatureWidth = 200; // Example: Set your desired width for the signature
+                int signatureHeight = (int) (signature.getHeight() * ((double) desiredSignatureWidth / signature.getWidth()));
+
+                // Calculate X position: center it above the instructor text
+                int signatureX = instructorX + (g2d.getFontMetrics().stringWidth(instructorText) - desiredSignatureWidth) / 2;
+
+                // Calculate Y position: place it a bit above the instructor's text,
+                // taking into account its own height.
+                // instructorY is the baseline for text, so we subtract to go up.
+                //int signatureY = instructorY - signatureHeight - 5; // 5 pixels padding above text
+                int signatureY = instructorY - signatureHeight + 20;
+
+                g2d.drawImage(signature, signatureX, signatureY, desiredSignatureWidth, signatureHeight, null);
             }
         } catch (IOException | IllegalArgumentException e) {
             // Log the error if the image cannot be loaded
-            log.error("Failed to load signature image: {}", e.getMessage());
+            log.error("Failed to load signature image, using fallback line: {}", e.getMessage());
             // Fallback: draw the signature line if the image fails to load
             g2d.drawLine(instructorX, instructorY - 30, instructorX + g2d.getFontMetrics().stringWidth(instructorText), instructorY - 30);
         }
+//        try {
+//            // Use ClassLoader to read the image from the resources folder
+//            BufferedImage signature = ImageIO.read(Objects.requireNonNull(getClass().getClassLoader().getResourceAsStream("signatures/dennis_signature.png")));
+//            if (signature != null) {
+//                // Adjust the Y-coordinate to place the signature above the name
+//                g2d.drawImage(signature, instructorX, instructorY - signature.getHeight() - 10, null);
+//            }
+//        } catch (IOException | IllegalArgumentException e) {
+//            // Log the error if the image cannot be loaded
+//            log.error("Failed to load signature image: {}", e.getMessage());
+//            // Fallback: draw the signature line if the image fails to load
+//            g2d.drawLine(instructorX, instructorY - 30, instructorX + g2d.getFontMetrics().stringWidth(instructorText), instructorY - 30);
+//        }
 
         g2d.drawString(instructorText, instructorX, instructorY);
 

@@ -45,7 +45,6 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
 
     @Override
     public URL uploadFile(String keyName, MultipartFile file) {
-        log.info("Inside R2StorageServiceImpl uploadFile() - Uploading: {}", keyName);
 
         try {
             // Verify file is accessible
@@ -97,7 +96,7 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
                 if (attempt < maxAttempts) {
                     log.warn("Upload attempt {} failed, retrying... Error: {}", attempt, e.getMessage());
                     try {
-                        Thread.sleep(1000 * attempt); // Exponential backoff
+                        Thread.sleep(1000L * attempt); // Exponential backoff
                     } catch (InterruptedException ie) {
                         Thread.currentThread().interrupt();
                         throw ie;
@@ -112,7 +111,6 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
 
     @Override
     public void deleteFileByUrl(String fileUrlOrPath) {
-        log.info("Inside R2StorageServiceImpl deleteFileByUrl()");
 
         try {
             String keyToDelete;
@@ -136,7 +134,6 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
                 keyToDelete = fileUrlOrPath;
             }
 
-            log.info("Key to delete: {}", keyToDelete);
             deleteFile(keyToDelete);
 
         } catch (Exception e) {
@@ -147,8 +144,6 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
     @Override
     public VideoUploadResult uploadVideo(String keyName, MultipartFile file) {
 
-        log.info("Inside R2StorageServiceImpl uploadVideo()");
-
         URL playbackUrl = uploadFile(keyName, file);
         return VideoUploadResult.builder()
                 .playbackUrl(playbackUrl)
@@ -158,19 +153,16 @@ public class R2StorageServiceImpl implements FileStorageService, VideoStorageSer
 
     @Override
     public void deleteVideo(String urlOrKey) {
-        log.info("Inside R2StorageServiceImpl deleteVideo()");
         deleteFileByUrl(urlOrKey);
     }
 
 
     public void deleteFile(String keyName) {
-        log.info("Inside R2StorageServiceImpl deleteFile()");
         try {
             minioClient.removeObject(RemoveObjectArgs.builder()
                     .bucket(bucket)
                     .object(keyName)
                     .build());
-            log.info("File {} deleted from R2 bucket {}", keyName, bucket);
         } catch (Exception e) {
             log.error("Failed to delete R2 object {}: {}", keyName, e.getMessage());
         }
