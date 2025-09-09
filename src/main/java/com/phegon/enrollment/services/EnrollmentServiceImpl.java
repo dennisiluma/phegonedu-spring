@@ -140,6 +140,9 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public Response<?> markLectureComplete(Long courseId, Long lectureId) {
 
+        log.info("Course ID: {}", courseId);
+        log.info("Lecture ID: {}", lectureId);
+
         User student = userService.getCurrentLoggedInUser();
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found with id: " + courseId));

@@ -404,8 +404,8 @@ public class PaystackServiceImpl implements PaystackService {
             return;
         }
 
-        if (transaction.getStatus() == PaymentStatus.SUCCESS && paystackDetectedStatus != PaymentStatus.SUCCESS) {
-            log.info("Transaction {} is already SUCCESS. Not downgrading status to {}.", txRef, paystackDetectedStatus);
+        if (transaction.getStatus() == PaymentStatus.SUCCESS) {
+            log.info("Transaction {} has already been successfully processed. Skipping updates and emails.", txRef);
             return;
         }
 

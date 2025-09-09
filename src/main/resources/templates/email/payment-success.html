@@ -95,8 +95,7 @@
 
     <ul class="course-list">
         <li th:each="course : ${courses}">
-            <span th:text="${course.title}">Course Title</span> <span th:if="${course.price != null}"
-                                                                      th:text="${currencySymbol} + ' ' + ${#numbers.formatDecimal(course.price, 0, 'COMMA', 2, 'POINT')}"></span>
+            <span th:text="${course.title}">Course Title</span>
         </li>
     </ul>
 
@@ -106,7 +105,14 @@
     </div>
 
     <p>You can now access your courses.</p>
-    <a th:href="@{https://phegon.com/my-learning}" class="button">My Learning</a>
+
+<!--    <a th:href="@{https://phegon.com/my-learning}" class="button">My Learning</a>-->
+
+<!--    <a th:href="@{'https://phegon.com/my-learning/courses/' + ${course.id}}"-->
+<!--       th:text="'Access Course'"></a>-->
+
+    <a th:href="@{'https://phegon.com/my-learning/courses/' + ${course.id}}"
+       class="button"> Access Course </a>
 
     <!--    <p>If you have any questions about your purchase, please contact our support team.</p>-->
     <!--    <p><strong>The Phegon Team</strong></p>-->

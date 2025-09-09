@@ -42,6 +42,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public Response<ReviewDTO> createReview(ReviewDTO reviewDTO) {
 
+        log.info("Course id: {}", reviewDTO.getCourseId());
+        log.info("Enrollment id: {}", reviewDTO.getEnrollmentId());
+
         User currentUser = userService.getCurrentLoggedInUser();
 
         // Validate required fields
