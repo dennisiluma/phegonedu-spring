@@ -31,8 +31,6 @@ public class EmailServiceImpl implements EmailService {
     @Async
     public void sendEmail(NotificationDTO notificationDTO) {
 
-        log.info("INSIDE sendEmail().... ");
-
         try {
             MimeMessage mimeMessage = javaMailSender.createMimeMessage();
 
@@ -66,7 +64,6 @@ public class EmailServiceImpl implements EmailService {
                     .build();
             notificationRepository.save(notificationToSave);
 
-            log.info("Email sent and saved to notifications");
         } catch (MessagingException e) {
             log.error("Failed to send email", e);
         }

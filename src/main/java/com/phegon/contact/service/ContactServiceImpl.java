@@ -61,9 +61,6 @@ public class ContactServiceImpl implements ContactService {
         // Send the email asynchronously
         emailService.sendEmail(supportNotification);
 
-        log.info("Contact request from {} saved and notification email sent to {}",
-                savedContactRequest.getEmail(), CONTACT_SUPPORT_EMAIL);
-
         return Response.<ContactRequest>builder()
                 .statusCode(HttpStatus.OK.value())
                 .message("Contact request sent successfully. We'll get back to you soon!")

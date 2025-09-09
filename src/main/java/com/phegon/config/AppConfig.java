@@ -31,13 +31,4 @@ public class AppConfig {
         return PhoneNumberUtil.getInstance();
     }
 
-
-    //    @Bean
-//    public OpenAPI customOpenAPI() {
-//        return new OpenAPI()
-//                .info(new Info()
-//                        .title("Phegon Dev")
-//                        .version("1.0")
-//                        .description("APIs for Phegon Dev"));
-//    }
 }

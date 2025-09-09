@@ -18,7 +18,6 @@ import java.util.function.Function;
 @Slf4j
 public class JwtUtils {
 
-    //    private static final long EXPIRATION_TIME_IN_MILSEC = 30L * 24 * 60 * 60 * 1000; // 30 days in ms
     private SecretKey key;
 
     @Value("${secret.jwt.string}")

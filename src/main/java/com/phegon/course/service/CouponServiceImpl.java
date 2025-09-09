@@ -50,9 +50,6 @@ public class CouponServiceImpl implements CouponService {
     @Transactional
     public Response<CouponDTO> createCoupon(CouponDTO couponDTO) {
 
-
-        log.info("Received request to create coupon: {}", couponDTO.getCode());
-
         User currentUser = userService.getCurrentLoggedInUser();
 
         boolean isAdmin = currentUser.getRoles().stream().anyMatch(role -> role.getName().equals("ADMIN"));
@@ -102,14 +99,14 @@ public class CouponServiceImpl implements CouponService {
             couponCode = couponDTO.getCode();
         } else {
             // Generate a new unique code if not provided
-            // We use a reasonable maxAttempts, e.g., 100 for safety
-            couponCode = couponCodeGenerator.generateUniqueCouponCodeForCourse(applicableCourse, 100);
+            // We use a reasonable maxAttempts, e.g., 50 for safety
+            couponCode = couponCodeGenerator.generateUniqueCouponCodeForCourse(applicableCourse, 50);
             if (couponCode == null) {
                 throw new RuntimeException("Failed to generate a unique coupon code for the course.");
             }
         }
-        // --- END NEW CODE GENERATION ---
 
+        // --- END NEW CODE GENERATION ---
 
         Coupon coupon = modelMapper.map(couponDTO, Coupon.class);
         coupon.setCode(couponCode); // Set the generated/validated code
@@ -133,6 +130,7 @@ public class CouponServiceImpl implements CouponService {
 
     @Override
     public Response<CouponDTO> getCouponById(Long id) {
+
         Coupon coupon = couponRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Coupon not found with ID: " + id));
 
@@ -165,7 +163,7 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public Response<Page<CouponDTO>> getAllCoupons(int page, int size) {
         User currentUser = userService.getCurrentLoggedInUser();
-        if (!currentUser.getRoles().stream().anyMatch(role -> role.getName().equals("ADMIN"))) {
+        if (currentUser.getRoles().stream().noneMatch(role -> role.getName().equals("ADMIN"))) {
             throw new UnauthorizedAccessException("Only administrators can view all coupons.");
         }
 
@@ -420,9 +418,6 @@ public class CouponServiceImpl implements CouponService {
         }
 
         finalDiscountedAmount = finalDiscountedAmount.setScale(2, RoundingMode.HALF_UP);
-
-        log.info("Course-specific coupon {} applied to course {}. Original price: {}, Discounted price: {}, Final cart amount: {}",
-                request.getCouponCode(), courseToDiscount.getTitle(), originalCoursePrice, discountedCoursePrice, finalDiscountedAmount);
 
         return Response.<CouponValidationResponse>builder()
                 .statusCode(HttpStatus.OK.value())

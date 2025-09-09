@@ -157,8 +157,6 @@ public class UserServiceImpl implements UserService {
         user.setIsActive(false);
         userRepository.save(user);
 
-        log.info("User account deactivated: {}", user.getEmail());
-
         //SEND EMAIL AFTER DEACTIVATION
 
         // Send email notification
@@ -248,17 +246,10 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    @Transactional // Ensures that the collection operations are atomic
+    @Transactional
     public Response<?> updateUserSocialLinks(List<UserSocialLinkDTO> socialLinkDTOS) {
-        // Fetch the user using the method that eagerly loads social links
         User user = getCurrentLoggedInUser();
 
-        // No need for user.getUserLinks().size(); here, as findByEmailWithSocialLinks handles it.
-        // It's already guaranteed to be initialized and managed within this transaction.
-
-        // Step 1: Create a map of existing social links by their ID for efficient lookup
-        // Collect existing links that *have an ID*. New ones from DB won't have an ID unless saved already.
-        // We ensure we only map links that have an ID for lookup.
         Map<Long, UserSocialLink> existingLinksMap = user.getUserLinks().stream()
                 .filter(link -> link.getId() != null) // Only map existing links with an ID
                 .collect(Collectors.toMap(UserSocialLink::getId, link -> link));
@@ -283,14 +274,7 @@ public class UserServiceImpl implements UserService {
                         existingLink.setUrl(dto.getUrl());
                         updatedUserLinksCollection.add(existingLink); // Add the managed, updated entity to our new collection
                     } else {
-                        // Scenario: DTO has an ID, but that ID does not belong to this user's existing links.
-                        // This means either:
-                        // 1. The ID is invalid or belongs to another user (malicious/stale data).
-                        // 2. The link was previously deleted from this user's profile but frontend still has its ID.
-                        // Throwing an exception here makes the API very strict.
-                        // If you prefer to silently ignore invalid IDs, just log a warning and don't add it.
                         log.warn("Attempted to update social link with ID {} not found for current user. Ignoring this link from the request.", dto.getId());
-                        // Option for strictness: throw new BadRequestException("Social link with ID " + dto.getId() + " does not belong to your account.");
                     }
                 } else {
                     // This DTO has no ID, meaning it's a new social link to be created.
@@ -301,12 +285,6 @@ public class UserServiceImpl implements UserService {
             }
         }
 
-        // Step 3: Synchronize the user's social links collection.
-        // This is the core logic that handles additions, updates, and deletions.
-        // When user.getUserLinks().clear() is called, any UserSocialLink entities
-        // that were in the original 'user.getUserLinks()' list but are *not*
-        // re-added in 'updatedUserLinksCollection' become "orphans" and are
-        // deleted from the database due to 'orphanRemoval = true'.
         user.getUserLinks().clear(); // This removes all existing associations from the collection
         user.getUserLinks().addAll(updatedUserLinksCollection); // This adds back the (updated) existing and new links
 

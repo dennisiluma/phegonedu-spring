@@ -19,9 +19,6 @@ public interface CouponRepository extends JpaRepository<Coupon, Long> {
     // CRITICAL CHANGE: Find coupons where the applicableCourse's instructor is the given user
     Page<Coupon> findByApplicableCourse_Instructor(User instructor, Pageable pageable);
 
-    // Optional: Find coupons by instructor (could be useful for admin to see all instructor-specific coupons)
-    List<Coupon> findByApplicableCourse_Instructor(User instructor);
-
     // New method to check if a coupon code already exists for a specific course
     Optional<Coupon> findByCodeAndApplicableCourse(String code, Course applicableCourse);
 

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.phegon.enums.ContentType;
 import com.phegon.resource.dtos.LinkDTO;
 import com.phegon.resource.dtos.ResourceDTO;
-import com.phegon.resource.entity.Link;
 import lombok.Data;
 
 import java.time.Duration;

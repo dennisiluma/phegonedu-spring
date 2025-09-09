@@ -1,10 +1,6 @@
 package com.phegon.certificate.dtos;
 
-import com.phegon.auth_user.entity.User;
-import com.phegon.course.entity.Course;
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

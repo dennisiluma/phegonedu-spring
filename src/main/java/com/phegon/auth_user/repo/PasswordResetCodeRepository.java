@@ -13,12 +13,6 @@ public interface PasswordResetCodeRepository extends JpaRepository<PasswordReset
 
     Optional<PasswordResetCode> findByCode(String code);
 
-    Optional<PasswordResetCode> findByUserId(Long userId);
-
     void deleteByUserId(Long userId);
 
-
-    @Modifying
-    @Query("DELETE FROM PasswordResetCode p WHERE p.expiryDate < :now")
-    void deleteAllExpiredSince(@Param("now") LocalDateTime now);
 }

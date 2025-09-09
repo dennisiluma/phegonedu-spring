@@ -28,8 +28,6 @@ public class ResourceController {
             @RequestParam(value = "title", required = false) String title,
             @RequestParam(value = "resourceType", required = false) ResourceType resourceType) {
 
-        log.info("Received upload request for lectureId: {}, title: {}, resourceType: {}", lectureId, title, resourceType);
-        // The service layer now handles all error responses within the 'Response' object
         Response<ResourceDTO> response = null;
         try {
             response = resourceService.uploadLectureResource(lectureId, file, title, resourceType);
@@ -46,15 +44,11 @@ public class ResourceController {
 
     @GetMapping("/lecture/{lectureId}")
     public ResponseEntity<Response<List<ResourceDTO>>> getResourcesForLecture(@PathVariable Long lectureId) {
-        log.info("Fetching resources for lecture ID: {}", lectureId);
-        Response<List<ResourceDTO>> response = resourceService.getResourcesByLectureId(lectureId);
-        return ResponseEntity.status(response.getStatusCode()).body(response);
+        return ResponseEntity.ok(resourceService.getResourcesByLectureId(lectureId));
     }
 
     @DeleteMapping("/{resourceId}")
     public ResponseEntity<Response<?>> deleteResource(@PathVariable Long resourceId) {
-        log.info("Deleting resource with ID: {}", resourceId);
-        Response<?> response = resourceService.deleteResource(resourceId);
-        return ResponseEntity.status(response.getStatusCode()).body(response);
+        return ResponseEntity.ok(resourceService.deleteResource(resourceId));
     }
 }

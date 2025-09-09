@@ -140,9 +140,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public Response<?> markLectureComplete(Long courseId, Long lectureId) {
 
-        log.info("Course ID: {}", courseId);
-        log.info("Lecture ID: {}", lectureId);
-
         User student = userService.getCurrentLoggedInUser();
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found with id: " + courseId));
@@ -267,9 +264,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 course.getTotalEnrollments() + 1 : 1);
         courseRepository.save(course);
 
-        log.info("User {} enrolled in course {}", student.getId(), course.getId());
-
-
         // Send enrollment confirmation
         sendEnrollmentEmail(student, course);
 
@@ -391,8 +385,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                     }
                 }
             }
-            log.info("Backend Re-validation: Course-specific coupon {} applied to course {}. Original price: {}, Discounted price: {}, Expected final amount: {}",
-                    enrollmentRequest.getCouponCode(), courseToDiscount.getTitle(), originalCoursePrice, discountedCoursePrice, expectedFinalAmount);
 
         }
 
@@ -465,7 +457,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         // Send enrollment confirmation email
         sendEnrollmentEmail(student, course);
 
-        log.info("User {} enrolled in course {}", student.getId(), course.getId());
     }
 
 
@@ -484,7 +475,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         emailService.sendEmail(enrollmentEmail);
     }
-
 
 }
 

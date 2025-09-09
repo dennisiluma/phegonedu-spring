@@ -42,9 +42,6 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public Response<ReviewDTO> createReview(ReviewDTO reviewDTO) {
 
-        log.info("Course id: {}", reviewDTO.getCourseId());
-        log.info("Enrollment id: {}", reviewDTO.getEnrollmentId());
-
         User currentUser = userService.getCurrentLoggedInUser();
 
         // Validate required fields
@@ -90,7 +87,6 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         reviewRepository.save(review);
-
 
         Map<String, Object> res = getCourseRatingSummary(reviewDTO.getCourseId());
 
@@ -187,18 +183,13 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Transactional(readOnly = true) // This method only reads data
     public Response<Boolean> checkIfIHaveReviewedThisCourse(Long courseId) {
-        log.info("Checking if current user has reviewed course with ID: {}", courseId);
 
         User currentUser = userService.getCurrentLoggedInUser();
 
-        Course course = courseRepository.findById(courseId)
+        courseRepository.findById(courseId)
                 .orElseThrow(() -> new NotFoundException("Course not found with ID: " + courseId));
 
-
-        // Use the newly added existsByUserAndCourseId method from the repository
         Boolean haveReviewed = reviewRepository.existsByUserAndCourseId(currentUser, courseId);
-
-        log.info("User {} has reviewed course {}: {}", currentUser.getEmail(), courseId, haveReviewed);
 
         return Response.<Boolean>builder()
                 .statusCode(HttpStatus.OK.value())

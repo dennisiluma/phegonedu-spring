@@ -18,7 +18,5 @@ public interface LectureRepository extends JpaRepository<Lecture, Long> {
     @Query("SELECT COUNT(l) FROM Lecture l WHERE l.section.id = :sectionId")
     int countBySectionId(@Param("sectionId") Long sectionId);
 
-    @Query("SELECT l FROM Lecture l JOIN FETCH l.section s JOIN FETCH s.course WHERE l.id = :id")
-    Optional<Lecture> findByIdWithSectionAndCourse(@Param("id") Long id);
 
 }

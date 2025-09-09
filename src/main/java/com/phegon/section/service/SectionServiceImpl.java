@@ -34,7 +34,6 @@ public class SectionServiceImpl implements SectionService {
 
 
     @Override
-    // Create a new section
     public Response<SectionDTO> createSection(SectionDTO sectionDTO) {
         User currentUser = userService.getCurrentLoggedInUser();
 
@@ -169,6 +168,4 @@ public class SectionServiceImpl implements SectionService {
                 .data(sectionDTOs)
                 .build();
     }
-
-
 }
