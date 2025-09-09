@@ -3,6 +3,8 @@ package com.phegon.transaction.payment.paystack.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.phegon.auth_user.entity.User;
 import com.phegon.auth_user.service.UserService;
+import com.phegon.cart.entity.Cart;
+import com.phegon.cart.repositories.CartRepository;
 import com.phegon.course.entity.Course;
 import com.phegon.course.repo.CourseRepository;
 import com.phegon.enrollment.entity.Enrollment;
@@ -46,6 +48,7 @@ public class PaystackServiceImpl implements PaystackService {
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
     private final CourseRepository courseRepository;
+    private final CartRepository cartRepository;
 
 
     @Value("${paystack.api.secret.key}")
@@ -419,6 +422,15 @@ public class PaystackServiceImpl implements PaystackService {
                 enrollment.setLastAccessedAt(LocalDateTime.now());
                 enrollment.setProgress(0);
                 enrollmentRepository.save(enrollment);
+
+                // Increment total enrollments for the course
+                Course course = enrollment.getCourse();
+                course.setTotalEnrollments(course.getTotalEnrollments() != null ?
+                        course.getTotalEnrollments() + 1 : 1);
+                courseRepository.save(course);
+
+
+                //SEND ENROLEMENT EMAIL
             });
             log.info("Enrollments updated to COMPLETED for transaction {} and user {}", txRef, transaction.getUser().getEmail());
 
@@ -429,6 +441,17 @@ public class PaystackServiceImpl implements PaystackService {
             enrollments.forEach(enrollment -> {
                 sendEnrollmentEmail(enrollment.getStudent(), enrollment.getCourse());
             });
+
+            enrollments.forEach(enrollment -> {
+                sendEnrollmentEmail2(enrollment.getStudent(), enrollment.getCourse());
+            });
+
+            Optional<Cart> cart = cartRepository.findByUser(transaction.getUser());
+
+            if(cart.isPresent()){
+                cart.get().getCourses().clear();
+                cartRepository.save(cart.get());
+            }
 
         } else if (paystackDetectedStatus == PaymentStatus.FAILED || paystackDetectedStatus == PaymentStatus.ABANDONED || paystackDetectedStatus == PaymentStatus.CANCELLED) {
             log.warn("Transaction {} status updated to {}. Sending failure email.", txRef, paystackDetectedStatus);
@@ -539,6 +562,25 @@ public class PaystackServiceImpl implements PaystackService {
                 .build();
         emailService.sendEmail(paymentEmail);
     }
+
+
+    private void sendEnrollmentEmail2(User student, Course course) {
+        Map<String, Object> templateVariables = new HashMap<>();
+        templateVariables.put("name", student.getFirstName());
+        templateVariables.put("courseTitle", course.getTitle());
+        templateVariables.put("subtitle", course.getSubtitle());
+
+        NotificationDTO enrollmentEmail = NotificationDTO.builder()
+                .recipient(student.getEmail())
+                .subject("You're enrolled in 2nd " + course.getTitle())
+                .templateName("email/enrollment-success")
+                .templateVariables(templateVariables)
+                .build();
+
+        emailService.sendEmail(enrollmentEmail);
+    }
+
+
 
 
     private void sendEnrollmentEmail(User student, Course course) {

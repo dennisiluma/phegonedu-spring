@@ -402,11 +402,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
 
         freeCourses.forEach(course -> enrollStudent(student, course, BigDecimal.ZERO));
+        cart.getCourses().removeAll(freeCourses);
+        cartRepository.save(cart);
 
         if (!paidCourses.isEmpty()) {
             if (expectedFinalAmount.compareTo(BigDecimal.ZERO) <= 0) {
                 paidCourses.forEach(course -> enrollStudent(student, course, BigDecimal.ZERO));
-                cart.getCourses().clear();
+                cart.getCourses().removeAll(paidCourses);
                 cartRepository.save(cart);
                 return Response.builder()
                         .statusCode(HttpStatus.OK.value())
@@ -420,9 +422,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
             Response<String> paymentResponse = paystackService.initiatePayment(paidCourseIds, expectedFinalAmount, enrollmentRequest.getCurrency(),
                     enrollmentRequest.getCouponCode());
-
-            cart.getCourses().removeAll(coursesToProcess);
-            cartRepository.save(cart);
 
             return Response.<String>builder()
                     .statusCode(paymentResponse.getStatusCode())
@@ -461,25 +460,27 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         courseRepository.save(course);
 
 
-        // Send enrollment confirmation
-        Map<String, Object> templateVariables = new HashMap<>();
-        templateVariables.put("name", student.getFirstName());
-        templateVariables.put("courses", List.of(
-                Map.of(
-                        "id", course.getId(),
-                        "title", course.getTitle(),
-                        "description", course.getDescription()
-                )
-        ));
-
-        NotificationDTO enrollmentEmail = NotificationDTO.builder()
-                .recipient(student.getEmail())
-                .subject("You're enrolled in " + course.getTitle())
-                .templateName("email/enrollment-success")
-                .templateVariables(templateVariables)
-                .build();
-
-        emailService.sendEmail(enrollmentEmail);
+        // Send enrollment confirmation email
+        sendEnrollmentEmail(student, course);
+//
+//        Map<String, Object> templateVariables = new HashMap<>();
+//        templateVariables.put("name", student.getFirstName());
+//        templateVariables.put("courses", List.of(
+//                Map.of(
+//                        "id", course.getId(),
+//                        "title", course.getTitle(),
+//                        "description", course.getDescription()
+//                )
+//        ));
+//
+//        NotificationDTO enrollmentEmail = NotificationDTO.builder()
+//                .recipient(student.getEmail())
+//                .subject("You're enrolled in " + course.getTitle())
+//                .templateName("email/enrollment-success")
+//                .templateVariables(templateVariables)
+//                .build();
+//
+//        emailService.sendEmail(enrollmentEmail);
 
         log.info("User {} enrolled in course {}", student.getId(), course.getId());
     }
@@ -489,7 +490,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Map<String, Object> templateVariables = new HashMap<>();
         templateVariables.put("name", student.getFirstName());
         templateVariables.put("courseTitle", course.getTitle());
-        templateVariables.put("courseDescription", course.getDescription());
+        templateVariables.put("subtitle", course.getSubtitle());
 
         NotificationDTO enrollmentEmail = NotificationDTO.builder()
                 .recipient(student.getEmail())
