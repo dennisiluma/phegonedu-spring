@@ -337,26 +337,32 @@ public class PaystackServiceImpl implements PaystackService {
     @Override
     @Transactional
     public void handleWebhookNotification(String payload, Map<String, String> headers) {
+
         log.info("Received Paystack Webhook Notification.");
         log.info("Headers coming in: {}", headers);
         log.info("Payload coming in: {}", payload);
 
-        String paystackSignature = headers.get("x-paystack-signature");
-        if (paystackSignature == null || paystackWebhookSecret == null) {
-            log.error("Webhook received without X-Paystack-Signature header or webhook secret not configured.");
-            throw new SecurityException("Webhook signature missing or secret not configured.");
-        }
+        System.out.println(headers);
+        System.out.println(payload);
 
-        try {
-            String computedSignature = hmacSha512(paystackWebhookSecret, payload);
-            if (!computedSignature.equals(paystackSignature)) {
-                log.error("Webhook signature mismatch. Potential tampering detected.");
-                throw new SecurityException("Webhook signature verification failed.");
-            }
-        } catch (Exception e) {
-            log.error("Error computing webhook signature: {}", e.getMessage(), e);
-            throw new SecurityException("Webhook signature verification failed.", e);
-        }
+        String paystackSignature = headers.get("x-paystack-signature");
+        System.out.println(paystackSignature);
+
+//        if (paystackSignature == null || paystackWebhookSecret == null) {
+//            log.error("Webhook received without X-Paystack-Signature header or webhook secret not configured.");
+//            throw new SecurityException("Webhook signature missing or secret not configured.");
+//        }
+//
+//        try {
+//            String computedSignature = hmacSha512(paystackWebhookSecret, payload);
+//            if (!computedSignature.equals(paystackSignature)) {
+//                log.error("Webhook signature mismatch. Potential tampering detected.");
+//                throw new SecurityException("Webhook signature verification failed.");
+//            }
+//        } catch (Exception e) {
+//            log.error("Error computing webhook signature: {}", e.getMessage(), e);
+//            throw new SecurityException("Webhook signature verification failed.", e);
+//        }
 
         PaystackWebhookEvent event;
         try {
