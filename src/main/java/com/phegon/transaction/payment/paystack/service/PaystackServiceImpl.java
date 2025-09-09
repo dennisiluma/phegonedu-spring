@@ -442,10 +442,6 @@ public class PaystackServiceImpl implements PaystackService {
                 sendEnrollmentEmail(enrollment.getStudent(), enrollment.getCourse());
             });
 
-            enrollments.forEach(enrollment -> {
-                sendEnrollmentEmail2(enrollment.getStudent(), enrollment.getCourse());
-            });
-
             Optional<Cart> cart = cartRepository.findByUser(transaction.getUser());
 
             if(cart.isPresent()){
@@ -561,23 +557,6 @@ public class PaystackServiceImpl implements PaystackService {
                 .templateVariables(templateVariables)
                 .build();
         emailService.sendEmail(paymentEmail);
-    }
-
-
-    private void sendEnrollmentEmail2(User student, Course course) {
-        Map<String, Object> templateVariables = new HashMap<>();
-        templateVariables.put("name", student.getFirstName());
-        templateVariables.put("courseTitle", course.getTitle());
-        templateVariables.put("subtitle", course.getSubtitle());
-
-        NotificationDTO enrollmentEmail = NotificationDTO.builder()
-                .recipient(student.getEmail())
-                .subject("You're enrolled in 2nd " + course.getTitle())
-                .templateName("email/enrollment-success")
-                .templateVariables(templateVariables)
-                .build();
-
-        emailService.sendEmail(enrollmentEmail);
     }
 
 
