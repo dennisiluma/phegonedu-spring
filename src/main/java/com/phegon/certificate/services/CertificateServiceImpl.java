@@ -77,7 +77,7 @@ public class CertificateServiceImpl implements CertificateService {
 
             // 4. Generate certificate PDF using PDFBox (Note: you will need to add this logic)
             // Using a placeholder for now as PDFBox is not available in this scope
-            byte[] pdfBytes = new byte[0];
+            byte[] pdfBytes = createPdfFromImage(certificateImage);
 
             // 5. Upload to R2
             String uuidShort = UUID.randomUUID().toString().substring(0, 5);

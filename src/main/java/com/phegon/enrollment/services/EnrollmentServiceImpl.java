@@ -459,28 +459,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 course.getTotalEnrollments() + 1 : 1);
         courseRepository.save(course);
 
-
         // Send enrollment confirmation email
         sendEnrollmentEmail(student, course);
-//
-//        Map<String, Object> templateVariables = new HashMap<>();
-//        templateVariables.put("name", student.getFirstName());
-//        templateVariables.put("courses", List.of(
-//                Map.of(
-//                        "id", course.getId(),
-//                        "title", course.getTitle(),
-//                        "description", course.getDescription()
-//                )
-//        ));
-//
-//        NotificationDTO enrollmentEmail = NotificationDTO.builder()
-//                .recipient(student.getEmail())
-//                .subject("You're enrolled in " + course.getTitle())
-//                .templateName("email/enrollment-success")
-//                .templateVariables(templateVariables)
-//                .build();
-//
-//        emailService.sendEmail(enrollmentEmail);
 
         log.info("User {} enrolled in course {}", student.getId(), course.getId());
     }
