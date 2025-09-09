@@ -77,14 +77,7 @@ public class PaystackController {
 
     }
 
-    /**
-     * Receives and processes Paystack's server-to-server webhook notifications.
-     * This is the most reliable way to get payment status updates.
-     *
-     * @param payload The raw JSON payload from Paystack.
-     * @param headers All HTTP headers, including the X-Paystack-Signature for verification.
-     * @return A response indicating the success or failure of webhook processing.
-     */
+
 //    @PostMapping("/webhook")
 //    public ResponseEntity<String> handlePaystackWebhook(@RequestBody String payload,
 //                                                        @RequestHeader Map<String, String> headers) {
@@ -137,7 +130,9 @@ public class PaystackController {
                             request::getHeader,
                             (oldValue, newValue) -> newValue)
                     ));
-            return ResponseEntity.ok("Webhook received successfully.");
+
+            return ResponseEntity.ok("Webhook processed successfully.");
+
         } catch (Exception e) {
             log.error("Error processing Paystack webhook: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error processing webhook.");
