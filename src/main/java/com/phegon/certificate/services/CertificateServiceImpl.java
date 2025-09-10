@@ -196,7 +196,7 @@ public class CertificateServiceImpl implements CertificateService {
         // --- Institute Name ---
         g2d.setFont(new Font("Serif", Font.BOLD, 60));
         g2d.setColor(new Color(0, 64, 128));
-        String instituteName = "Phegon Institute of Technology";
+        String instituteName = "Phegon Academy";
         int instituteX = (width - g2d.getFontMetrics().stringWidth(instituteName)) / 2;
         g2d.drawString(instituteName, instituteX, 150);
 
