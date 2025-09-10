@@ -1,14 +1,15 @@
 package com.phegon.certificate.dtos;
 
-import lombok.AllArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+
 @Data
-@NoArgsConstructor
-@AllArgsConstructor
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class CertificateDTO {
 
     private Long id;
@@ -22,5 +23,9 @@ public class CertificateDTO {
     private String pdfUrl;
 
     private LocalDateTime issuedAt;
+
+    //for creating certificate request
+    private String email;
+    private String courseTitle;
 
 }

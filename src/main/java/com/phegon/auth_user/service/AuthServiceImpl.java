@@ -52,10 +52,8 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordResetCodeRepository passwordResetCodeRepository;
     private final PhoneNumberUtil phoneNumberUtil;
 
-
     @Value("${password.reset.link}")
     private String resetLink;
-
 
     @Override
     public Response<?> registerUser(RegistrationRequest registrationRequest) {
@@ -100,7 +98,7 @@ public class AuthServiceImpl implements AuthService {
 
         // --- PHONE NUMBER CLEANUP AND VALIDATION LOGIC ---
         String rawPhoneNumber = registrationRequest.getPhoneNumber();
-        String cleanedAndFormattedPhoneNumber = null;
+        String cleanedAndFormattedPhoneNumber;
 
         if (rawPhoneNumber != null && !rawPhoneNumber.trim().isEmpty()) {
             try {
@@ -161,7 +159,7 @@ public class AuthServiceImpl implements AuthService {
 
         NotificationDTO welcomeEmail = NotificationDTO.builder()
                 .recipient(userToSave.getEmail())
-                .subject("Welcome to Phegon!")
+                .subject("Welcome to Phegon Academy!")
                 .templateName("email/welcome-email")
                 .templateVariables(templateVariables)
                 .build();
@@ -191,7 +189,6 @@ public class AuthServiceImpl implements AuthService {
         if (!user.getIsActive()) {
             throw new InvalidCredentialsException("User account is not active. Contact Admin for support");
         }
-
 
         // Generate a token
         String token = jwtUtils.generateToken(user.getEmail());
@@ -304,7 +301,6 @@ public class AuthServiceImpl implements AuthService {
     }
 
 
-
     @Override
     public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
 
@@ -341,6 +337,8 @@ public class AuthServiceImpl implements AuthService {
                     .roles(userRoles)
                     .isActive(true)
                     .authProvider(AuthProvider.GOOGLE)
+                    .country("Nigeria")
+                    .currencyPrefix("NGN")
                     .createdAt(LocalDateTime.now())
                     .updatedAt(LocalDateTime.now())
                     .build();

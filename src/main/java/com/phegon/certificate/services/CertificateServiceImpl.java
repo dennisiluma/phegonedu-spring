@@ -1,11 +1,14 @@
 package com.phegon.certificate.services;
 
 import com.phegon.auth_user.entity.User;
+import com.phegon.auth_user.repo.UserRepository;
 import com.phegon.auth_user.service.UserService;
 import com.phegon.certificate.dtos.CertificateDTO;
 import com.phegon.certificate.entity.Certificate;
 import com.phegon.certificate.repositories.CertificateRepository;
 import com.phegon.course.entity.Course;
+import com.phegon.course.repo.CourseRepository;
+import com.phegon.exceptions.NotFoundException;
 import com.phegon.response.Response;
 import com.phegon.storage.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +47,8 @@ public class CertificateServiceImpl implements CertificateService {
     private final FileStorageService cloudFileStorageService;
     private final ModelMapper modelMapper;
     private final UserService userService;
+    private final UserRepository repository;
+    private final CourseRepository courseRepository;
 
 
     private static final String CHARACTERS = "0123456789";
@@ -155,6 +160,81 @@ public class CertificateServiceImpl implements CertificateService {
                 .message("Certificates retrieved successfully.")
                 .data(certificateDTOs)
                 .build();
+    }
+
+
+
+    @Override
+    public Response<CertificateDTO> generateAndSaveCertificateManual(CertificateDTO certificateDTO) {
+
+        String email = certificateDTO.getEmail();
+        String courseTitle = certificateDTO.getCourseTitle();
+
+        User student = repository.findByEmail(email).orElseThrow(()-> new NotFoundException("User Not Found"));
+        Course course = courseRepository.findByTitleIgnoreCase(courseTitle).orElseThrow(()-> new NotFoundException("Course Not Found"));
+
+        Optional<Certificate> existingCertificate = certificateRepository.findByUserAndCourse(student, course);
+
+        if (existingCertificate.isPresent()) {
+            return verifyCertificate(existingCertificate.get().getCertificateNumber());
+        }
+
+        // Step 2: Generate a unique certificate number
+        String certificateNumber = generateUniqueCertificateNumber();
+
+        String recipientName = student.getFirstName();
+        if (student.getLastName() != null) {
+            recipientName += " " + student.getLastName();
+        }
+
+        try {
+            // 3. Generate certificate image
+            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle(),certificateNumber);
+            ByteArrayOutputStream imageOut = new ByteArrayOutputStream();
+            ImageIO.write(certificateImage, "png", imageOut);
+            byte[] imageBytes = imageOut.toByteArray();
+
+            // 4. Generate certificate PDF using PDFBox (Note: you will need to add this logic)
+            // Using a placeholder for now as PDFBox is not available in this scope
+            byte[] pdfBytes = createPdfFromImage(certificateImage);
+
+            // 5. Upload to R2
+            String uuidShort = UUID.randomUUID().toString().substring(0, 5);
+            String baseFileName = "certificate_" + student.getFirstName() + "_" + uuidShort + "_" + course.getId() + "_" + student.getId();
+            String imageKey = "certificates/" + baseFileName + ".png";
+            String pdfKey = "certificates/" + baseFileName + ".pdf";
+
+            MultipartFile imageMultipartFile = new ByteArrayMultipartFile("file.png", imageKey, "image/png", imageBytes);
+            MultipartFile pdfMultipartFile = new ByteArrayMultipartFile("file.pdf", pdfKey, "application/pdf", pdfBytes);
+
+            String imageUrl = cloudFileStorageService.uploadFile(imageKey, imageMultipartFile).toString();
+            String pdfUrl = cloudFileStorageService.uploadFile(pdfKey, pdfMultipartFile).toString();
+
+            // 6. Save to database
+            Certificate certificate = Certificate.builder()
+                    .user(student)
+                    .course(course)
+                    .recipientName(recipientName)
+                    .imageUrl(imageUrl)
+                    .pdfUrl(pdfUrl)
+                    .certificateNumber(certificateNumber)
+                    .issuedAt(LocalDateTime.now())
+                    .build();
+
+            Certificate savedCertificate = certificateRepository.save(certificate);
+
+            CertificateDTO certificateDTOResp = modelMapper.map(savedCertificate, CertificateDTO.class);
+
+            return Response.<CertificateDTO>builder()
+                    .statusCode(HttpStatus.OK.value())
+                    .message("Certificates retrieved successfully")
+                    .data(certificateDTOResp)
+                    .build();
+
+        } catch (IOException e) {
+            log.error("Failed to generate or save certificate: {}", e.getMessage(), e);
+            throw new RuntimeException("Failed to generate certificate", e);
+        }
     }
 
 
