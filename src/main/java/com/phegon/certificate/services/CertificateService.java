@@ -14,5 +14,6 @@ public interface CertificateService {
     Response<CertificateDTO> verifyCertificate(String certificateNumber);
 
     Response<List<CertificateDTO>> getMyCertificates();
+    Response<CertificateDTO> generateAndSaveCertificateManual(CertificateDTO certificateDTO);
 
 }

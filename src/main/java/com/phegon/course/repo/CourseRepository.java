@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 
 public interface CourseRepository extends JpaRepository<Course, Long>, JpaSpecificationExecutor<Course> {
@@ -33,5 +34,7 @@ public interface CourseRepository extends JpaRepository<Course, Long>, JpaSpecif
 
     @Query(value = "SELECT c FROM Course c WHERE c.status = 'LIVE' ORDER BY (SIZE(c.enrollments) + SIZE(c.reviews)) DESC")
     List<Course> findPopularCourses(Pageable pageable);
+
+    Optional<Course> findByTitleIgnoreCase(String title);
 
 }
