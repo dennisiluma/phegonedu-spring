@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to Our Newsletter - Unlock New Opportunities</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #4a6baf 0%, #2c3e50 100%);
+            padding: 25px;
+            text-align: center;
+            color: white;
+        }
+        .header h1 {
+            margin: 10px 0 0 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .content {
+            padding: 30px;
+            background-color: #ffffff;
+        }
+        .button {
+            display: inline-block;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #4a6baf 0%, #2c3e50 100%);
+            color: white !important;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .button:hover {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6baf 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 12px;
+            color: #777;
+            background-color: #f5f5f5;
+            border-top: 1px solid #eeeeee;
+        }
+        .welcome-message {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .benefits-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .benefit-column {
+            flex: 1;
+            min-width: 250px;
+            padding: 15px;
+            background: #f8f9fa;
+            margin: 10px;
+            border-radius: 6px;
+            border-top: 3px solid #4a6baf;
+        }
+        .benefit-column h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .benefit-column ul {
+            padding-left: 20px;
+        }
+        .benefit-column li {
+            margin-bottom: 8px;
+        }
+        .unsubscribe {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eeeeee;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+        }
+        .social-links {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 12px;
+            color: #4a6baf;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .opportunity-highlight {
+            background-color: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .opportunity-highlight h3 {
+            color: #ff6f00;
+            margin-top: 0;
+        }
+        .icon {
+            color: #4a6baf;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Welcome to Phegon Newsletter!</h1>
+        <p>Your gateway to learning and career opportunities</p>
+    </div>
+
+    <div class="content">
+        <h2>Thank you for subscribing!</h2>
+
+        <div class="welcome-message">
+            <p>We're excited to have you join our community of learners and professionals. You'll now receive exclusive access to:</p>
+        </div>
+
+        <div class="benefits-container">
+            <div class="benefit-column">
+                <h3>📚 Learning Resources</h3>
+                <ul>
+                    <li>Updates on new courses and content</li>
+                    <li>Learning tips and strategies</li>
+                    <li>Exclusive tutorials and guides</li>
+                    <li>Industry insights and trends</li>
+                </ul>
+            </div>
+
+            <div class="benefit-column">
+                <h3>🚀 Career Opportunities</h3>
+                <ul>
+                    <li>Exclusive job openings and internships</li>
+                    <li>Freelance and project opportunities</li>
+                    <li>Career development workshops</li>
+                    <li>Networking events and webinars</li>
+                    <li>Industry partnership announcements</li>
+                </ul>
+            </div>
+        </div>
+
+<!--        <div class="opportunity-highlight">-->
+<!--            <h3>🌟 Current Opportunities</h3>-->
+<!--            <p>Right now, we have <strong>15+ companies</strong> looking for skilled professionals in development, design, and data science!</p>-->
+<!--            <p>Our next career fair is on <strong>March 25th</strong> - you'll get early access as a subscriber.</p>-->
+<!--        </div>-->
+
+<!--        <div style="text-align: center;">-->
+<!--            <a th:href="@{https://phegon.com/courses}" class="button">Explore Learning Opportunities</a>-->
+<!--        </div>-->
+
+        <div class="social-links">
+            <p>Stay connected for real-time updates:</p>
+            <a href="https://www.youtube.com/@phegondev" target="_blank">YouTube</a> |
+            <a href="https://www.linkedin.com/company/phegon" target="_blank">LinkedIn</a> |
+            <a href="https://phegon.com/opportunities" target="_blank">Opportunities Portal</a>
+        </div>
+
+        <div class="unsubscribe">
+            <p>
+                If you no longer wish to receive these emails, you can
+                <a th:href="@{https://phegon.com/unsubscribe?email={email}(email=${email})}"
+                   style="color: #4a6baf; font-weight: 500;">unsubscribe here</a>.
+            </p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}"></span> Phegon. All rights reserved.</p>
+        <p>
+            <a href="https://phegon.com/privacy" style="color: #4a6baf;">Privacy Policy</a> |
+            <a href="https://phegon.com/terms" style="color: #4a6baf;">Terms of Service</a> |
+            <a href="https://phegon.com/opportunities" style="color: #4a6baf;">Opportunities</a>
+        </p>
+        <p>Phegon Inc.y</p>
+    </div>
+</div>
+</body>
+</html>
