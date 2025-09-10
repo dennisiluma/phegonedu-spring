@@ -77,7 +77,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         try {
             // 3. Generate certificate image
-            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle(),certificateNumber);
+            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle(), certificateNumber);
             ByteArrayOutputStream imageOut = new ByteArrayOutputStream();
             ImageIO.write(certificateImage, "png", imageOut);
             byte[] imageBytes = imageOut.toByteArray();
@@ -163,15 +163,14 @@ public class CertificateServiceImpl implements CertificateService {
     }
 
 
-
     @Override
     public Response<CertificateDTO> generateAndSaveCertificateManual(CertificateDTO certificateDTO) {
 
         String email = certificateDTO.getEmail();
         String courseTitle = certificateDTO.getCourseTitle();
 
-        User student = repository.findByEmail(email).orElseThrow(()-> new NotFoundException("User Not Found"));
-        Course course = courseRepository.findByTitleIgnoreCase(courseTitle).orElseThrow(()-> new NotFoundException("Course Not Found"));
+        User student = repository.findByEmail(email).orElseThrow(() -> new NotFoundException("User Not Found"));
+        Course course = courseRepository.findByTitleIgnoreCase(courseTitle).orElseThrow(() -> new NotFoundException("Course Not Found"));
 
         Optional<Certificate> existingCertificate = certificateRepository.findByUserAndCourse(student, course);
 
@@ -189,7 +188,7 @@ public class CertificateServiceImpl implements CertificateService {
 
         try {
             // 3. Generate certificate image
-            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle(),certificateNumber);
+            BufferedImage certificateImage = createCertificateImage(recipientName, course.getTitle(), certificateNumber);
             ByteArrayOutputStream imageOut = new ByteArrayOutputStream();
             ImageIO.write(certificateImage, "png", imageOut);
             byte[] imageBytes = imageOut.toByteArray();
