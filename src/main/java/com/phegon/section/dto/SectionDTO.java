@@ -17,7 +17,6 @@ public class SectionDTO {
     private Long id;
 
     private String title;
-    private String description;
     private String durationString;
 
     private Integer position;
