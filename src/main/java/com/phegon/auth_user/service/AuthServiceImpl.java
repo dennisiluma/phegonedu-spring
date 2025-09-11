@@ -137,8 +137,8 @@ public class AuthServiceImpl implements AuthService {
         // --- END PHONE NUMBER CLEANUP AND VALIDATION LOGIC ---
 
         User userToSave = User.builder()
-                .firstName(firstName)
-                .lastName(lastName)
+                .firstName(capitalize(firstName))
+                .lastName(capitalize(lastName))
                 .email(registrationRequest.getEmail().toLowerCase())
                 .phoneNumber(cleanedAndFormattedPhoneNumber)
                 .country(registrationRequest.getCountry())
@@ -331,8 +331,8 @@ public class AuthServiceImpl implements AuthService {
 
             assert email != null;
             User userToSave = User.builder()
-                    .firstName(firstName)
-                    .lastName(lastName)
+                    .firstName(capitalize(firstName))
+                    .lastName(capitalize(lastName))
                     .email(email.toLowerCase())
                     .roles(userRoles)
                     .isActive(true)
@@ -370,6 +370,14 @@ public class AuthServiceImpl implements AuthService {
 
     private LocalDateTime calculateExpiryDate() {
         return LocalDateTime.now().plusHours(5); // 5 hours expiry
+    }
+
+
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
 }
