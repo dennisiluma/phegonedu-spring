@@ -116,21 +116,15 @@ public class UserServiceImpl implements UserService {
 
         // Update user details
         if (userDTO.getFirstName() != null) {
-            user.setFirstName(userDTO.getFirstName());
+            user.setFirstName(capitalize(userDTO.getFirstName()));
         }
         if (userDTO.getLastName() != null) {
-            user.setLastName(userDTO.getLastName());
+            user.setLastName(capitalize(userDTO.getLastName()));
         }
         if (userDTO.getPhoneNumber() != null) {
             user.setPhoneNumber(userDTO.getPhoneNumber());
         }
-        if (userDTO.getEmail() != null && !userDTO.getEmail().equals(user.getEmail())) {
-            // Check if the new email is already taken
-            if (userRepository.existsByEmail(userDTO.getEmail())) {
-                throw new DuplicateResourceException("Email already exists");
-            }
-            user.setEmail(userDTO.getEmail());
-        }
+
         if (userDTO.getAbout() != null) {
             user.setAbout(userDTO.getAbout());
         }
@@ -296,6 +290,13 @@ public class UserServiceImpl implements UserService {
                 .statusCode(HttpStatus.OK.value())
                 .message("User social links updated successfully")
                 .build();
+    }
+
+    private String capitalize(String str) {
+        if (str == null || str.isEmpty()) {
+            return str;
+        }
+        return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
 }
