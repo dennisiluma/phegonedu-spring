@@ -28,7 +28,6 @@ public class SectionServiceImpl implements SectionService {
 
     private final SectionRepository sectionRepository;
     private final CourseRepository courseRepository;
-    private final LectureRepository lectureRepository;
     private final ModelMapper modelMapper;
     private final UserService userService;
 
@@ -57,7 +56,6 @@ public class SectionServiceImpl implements SectionService {
 
         Section section = new Section();
         section.setTitle(sectionDTO.getTitle());
-        section.setDescription(sectionDTO.getDescription());
         section.setCourse(course);
         section.setPosition(nextPosition);// Set the calculated position
 
@@ -107,9 +105,6 @@ public class SectionServiceImpl implements SectionService {
         // Update fields if they are not null
         if (sectionDTO.getTitle() != null) {
             existingSection.setTitle(sectionDTO.getTitle());
-        }
-        if (sectionDTO.getDescription() != null) {
-            existingSection.setDescription(sectionDTO.getDescription());
         }
 
         // Save the updated section
