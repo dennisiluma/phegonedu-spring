@@ -159,7 +159,7 @@ public class AuthServiceImpl implements AuthService {
 
         NotificationDTO welcomeEmail = NotificationDTO.builder()
                 .recipient(userToSave.getEmail())
-                .subject("Welcome to Phegon Academy!")
+                .subject("Welcome to Phegon")
                 .templateName("email/welcome-email")
                 .templateVariables(templateVariables)
                 .build();
