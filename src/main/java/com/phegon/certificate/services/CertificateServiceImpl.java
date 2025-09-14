@@ -59,8 +59,13 @@ public class CertificateServiceImpl implements CertificateService {
     @Transactional
     @Override
     public void generateAndSaveCertificate(User student, Course course) {
-        // Step 1: Check if a certificate for this user and course already exists
 
+        //Check if the course is Eligible for certificate
+        if (course.getIsFree()) {
+            return;
+        }
+
+        // Step 1: Check if a certificate for this user and course already exists
         Optional<Certificate> existingCertificate = certificateRepository.findByUserAndCourse(student, course);
         if (existingCertificate.isPresent()) {
             log.info("Certificate for user '{}' and course '{}' already exists. Skipping generation.", student.getFirstName(), course.getTitle());
