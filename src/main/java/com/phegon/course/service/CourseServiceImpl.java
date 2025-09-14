@@ -497,7 +497,7 @@ public class CourseServiceImpl implements CourseService {
         changeVars.put("instructorName", course.getInstructorName());
         changeVars.put("courseTitle", course.getTitle());
         changeVars.put("feedback", feedback);
-        changeVars.put("editLink", baseUrl + "/instructor/courses/" + courseId + "/edit");
+        changeVars.put("editLink", baseUrl + "/instructor/courses/edit/" + courseId);
 
         NotificationDTO changesEmail = NotificationDTO.builder()
                 .recipient(course.getInstructor().getEmail())
