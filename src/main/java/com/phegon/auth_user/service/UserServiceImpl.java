@@ -19,6 +19,7 @@ import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -78,7 +79,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getCurrentLoggedInUser() {
 
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            throw new NotFoundException("User is not authenticated. Authentication object is null.");
+        }
+        String email = authentication.getName();
 
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User Not Found"));
