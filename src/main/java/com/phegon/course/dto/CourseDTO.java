@@ -39,6 +39,8 @@ public class CourseDTO {
     private Double averageRating;
     private Integer totalReviews;
 
+    private Boolean isBestseller;
+
     private Integer totalLectures;
     private Integer totalEnrollments;
 

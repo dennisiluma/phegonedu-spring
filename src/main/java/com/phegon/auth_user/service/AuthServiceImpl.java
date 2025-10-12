@@ -302,7 +302,7 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
-    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
+    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken, String countryFromIP) {
 
         if (auth2AuthenticationToken == null) {
             log.error("OAuth2AuthenticationToken is null. Cannot process login/registration.");
@@ -320,6 +320,13 @@ public class AuthServiceImpl implements AuthService {
         String lastName = oAuth2User.getAttribute("family_name");
 
 
+        // Try to get locale from Google OAuth2 data
+        String locale = oAuth2User.getAttribute("locale");
+        String country = determineCountry(locale, countryFromIP);
+        String currencyPrefix = determineCurrencyPrefix(country);
+
+        log.info("Currency Prefix is: " + currencyPrefix);
+
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null) {
@@ -329,6 +336,7 @@ public class AuthServiceImpl implements AuthService {
 
             userRoles = List.of(defaultRole);
 
+
             assert email != null;
             User userToSave = User.builder()
                     .firstName(capitalize(firstName))
@@ -337,13 +345,19 @@ public class AuthServiceImpl implements AuthService {
                     .roles(userRoles)
                     .isActive(true)
                     .authProvider(AuthProvider.GOOGLE)
-                    .country("Nigeria")
-                    .currencyPrefix("NGN")
+                    .country(country)
+                    .currencyPrefix(currencyPrefix)
                     .createdAt(LocalDateTime.now())
                     .updatedAt(LocalDateTime.now())
                     .build();
 
             user = userRepository.save(userToSave);
+        } else {
+            user.setCountry(country);
+            user.setCurrencyPrefix(currencyPrefix);
+            user.setUpdatedAt(LocalDateTime.now());
+
+            user = userRepository.save(user);
         }
 
         String token = jwtUtils.generateToken(user.getEmail());
@@ -380,4 +394,56 @@ public class AuthServiceImpl implements AuthService {
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
+    private String determineCountry(String locale, String countryFromIP) {
+
+        // Priority 1: IP Geolocation (Most accurate - real physical location)
+        if (countryFromIP != null) {
+            log.info("Using country from IP geolocation: {}", countryFromIP);
+            return countryFromIP;
+        }
+
+        if (locale != null && !locale.isEmpty()) {
+            // Locale is usually in format like "en-US", "en-GB", etc.
+            String[] localeParts = locale.split("-");
+            if (localeParts.length > 1) {
+                return getCountryNameFromCode(localeParts[1]);
+            }
+        }
+        return "Nigeria";
+    }
+
+    private String determineCurrencyPrefix(String country) {
+        // Map countries to currency prefixes
+        Map<String, String> countryToCurrency = Map.of(
+                "Nigeria", "NGN",
+                "United States", "USD",
+                "United Kingdom", "GBP",
+                "Ghana", "GHS",
+                "Kenya", "KES"
+                // Add more mappings as needed
+        );
+        return countryToCurrency.getOrDefault(country, "USD");
+    }
+
+    private String getCountryNameFromCode(String countryCode) {
+        Map<String, String> countryCodes = Map.of(
+                "US", "United States",
+                "GB", "United Kingdom",
+                "NG", "Nigeria",
+                "GH", "Ghana",
+                "KE", "Kenya"
+                // Add more country codes as needed
+        );
+        return countryCodes.getOrDefault(countryCode, "UnKnown");
+    }
+
+    // Make HTTP calls to free services
+//    public String getCountryFromAPI(String ip) {
+//        try {
+//            URL url = new URL("http://ip-api.com/json/" + ip);
+//            // Parse JSON response manually
+//        } catch (Exception e) {
+//            return "Nigeria"; // Fallback
+//        }
+//    }
 }
