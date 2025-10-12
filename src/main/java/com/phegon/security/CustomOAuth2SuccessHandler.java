@@ -122,7 +122,7 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
 
         } catch (Exception e) {
             log.error("Error getting country for IP {}: {}", ip, e.getMessage());
-            throw e; // Re-throw to be handled by caller
+            return "Nigeria";
         }
     }
 }

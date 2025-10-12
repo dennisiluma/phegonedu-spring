@@ -322,7 +322,10 @@ public class AuthServiceImpl implements AuthService {
 
         // Try to get locale from Google OAuth2 data
         String locale = oAuth2User.getAttribute("locale");
-        String country = determineCountryFromLocale(locale, countryFromIP);
+        String country = determineCountry(locale, countryFromIP);
+        String currencyPrefix = determineCurrencyPrefix(country);
+
+        log.info("Currency Prefix is: " + currencyPrefix);
 
         User user = userRepository.findByEmail(email).orElse(null);
 
@@ -333,9 +336,6 @@ public class AuthServiceImpl implements AuthService {
 
             userRoles = List.of(defaultRole);
 
-
-            // Determine currency prefix based on country
-            String currencyPrefix = determineCurrencyPrefix(country);
 
             assert email != null;
             User userToSave = User.builder()
@@ -352,6 +352,12 @@ public class AuthServiceImpl implements AuthService {
                     .build();
 
             user = userRepository.save(userToSave);
+        } else {
+            user.setCountry(country);
+            user.setCurrencyPrefix(currencyPrefix);
+            user.setUpdatedAt(LocalDateTime.now());
+
+            user = userRepository.save(user);
         }
 
         String token = jwtUtils.generateToken(user.getEmail());
@@ -388,7 +394,14 @@ public class AuthServiceImpl implements AuthService {
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
-    private String determineCountryFromLocale(String locale, String countryFromIP) {
+    private String determineCountry(String locale, String countryFromIP) {
+
+        // Priority 1: IP Geolocation (Most accurate - real physical location)
+        if (countryFromIP != null) {
+            log.info("Using country from IP geolocation: {}", countryFromIP);
+            return countryFromIP;
+        }
+
         if (locale != null && !locale.isEmpty()) {
             // Locale is usually in format like "en-US", "en-GB", etc.
             String[] localeParts = locale.split("-");
@@ -396,7 +409,7 @@ public class AuthServiceImpl implements AuthService {
                 return getCountryNameFromCode(localeParts[1]);
             }
         }
-        return countryFromIP != null ? countryFromIP : "Nigeria";
+        return "Nigeria";
     }
 
     private String determineCurrencyPrefix(String country) {
@@ -423,4 +436,14 @@ public class AuthServiceImpl implements AuthService {
         );
         return countryCodes.getOrDefault(countryCode, "UnKnown");
     }
+
+    // Make HTTP calls to free services
+//    public String getCountryFromAPI(String ip) {
+//        try {
+//            URL url = new URL("http://ip-api.com/json/" + ip);
+//            // Parse JSON response manually
+//        } catch (Exception e) {
+//            return "Nigeria"; // Fallback
+//        }
+//    }
 }
