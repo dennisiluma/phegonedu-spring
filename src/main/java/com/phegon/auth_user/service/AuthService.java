@@ -16,6 +16,6 @@ public interface AuthService {
 
     Response<?> updatePasswordViaResetCode(String code, String newPassword);
 
-    Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken authenticationToken);
+    Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken authenticationToken, String countryFromIP);
 
 }

@@ -302,7 +302,7 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
-    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken) {
+    public Response<LoginResponse> loginRegisterByGoogleOAuth2(OAuth2AuthenticationToken auth2AuthenticationToken, String countryFromIP) {
 
         if (auth2AuthenticationToken == null) {
             log.error("OAuth2AuthenticationToken is null. Cannot process login/registration.");
@@ -320,6 +320,10 @@ public class AuthServiceImpl implements AuthService {
         String lastName = oAuth2User.getAttribute("family_name");
 
 
+        // Try to get locale from Google OAuth2 data
+        String locale = oAuth2User.getAttribute("locale");
+        String country = determineCountryFromLocale(locale, countryFromIP);
+
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null) {
@@ -329,6 +333,10 @@ public class AuthServiceImpl implements AuthService {
 
             userRoles = List.of(defaultRole);
 
+
+            // Determine currency prefix based on country
+            String currencyPrefix = determineCurrencyPrefix(country);
+
             assert email != null;
             User userToSave = User.builder()
                     .firstName(capitalize(firstName))
@@ -337,8 +345,8 @@ public class AuthServiceImpl implements AuthService {
                     .roles(userRoles)
                     .isActive(true)
                     .authProvider(AuthProvider.GOOGLE)
-                    .country("Nigeria")
-                    .currencyPrefix("NGN")
+                    .country(country)
+                    .currencyPrefix(currencyPrefix)
                     .createdAt(LocalDateTime.now())
                     .updatedAt(LocalDateTime.now())
                     .build();
@@ -380,4 +388,39 @@ public class AuthServiceImpl implements AuthService {
         return str.substring(0, 1).toUpperCase() + str.substring(1).toLowerCase();
     }
 
+    private String determineCountryFromLocale(String locale, String countryFromIP) {
+        if (locale != null && !locale.isEmpty()) {
+            // Locale is usually in format like "en-US", "en-GB", etc.
+            String[] localeParts = locale.split("-");
+            if (localeParts.length > 1) {
+                return getCountryNameFromCode(localeParts[1]);
+            }
+        }
+        return countryFromIP != null ? countryFromIP : "Nigeria";
+    }
+
+    private String determineCurrencyPrefix(String country) {
+        // Map countries to currency prefixes
+        Map<String, String> countryToCurrency = Map.of(
+                "Nigeria", "NGN",
+                "United States", "USD",
+                "United Kingdom", "GBP",
+                "Ghana", "GHS",
+                "Kenya", "KES"
+                // Add more mappings as needed
+        );
+        return countryToCurrency.getOrDefault(country, "USD");
+    }
+
+    private String getCountryNameFromCode(String countryCode) {
+        Map<String, String> countryCodes = Map.of(
+                "US", "United States",
+                "GB", "United Kingdom",
+                "NG", "Nigeria",
+                "GH", "Ghana",
+                "KE", "Kenya"
+                // Add more country codes as needed
+        );
+        return countryCodes.getOrDefault(countryCode, "UnKnown");
+    }
 }

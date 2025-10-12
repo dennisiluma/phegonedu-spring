@@ -75,6 +75,7 @@ public class Course {
 
     private Double averageRating;
     private Integer totalReviews;
+    private Boolean isBestseller = false;
 
     @OneToMany(mappedBy = "course")
     private List<Enrollment> enrollments;

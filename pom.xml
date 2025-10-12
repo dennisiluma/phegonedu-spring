@@ -195,6 +195,14 @@
             <version>3.0.5</version>
         </dependency>
 
+        <!-- For determining users location -->
+        <!-- https://mvnrepository.com/artifact/com.maxmind.geoip2/geoip2 -->
+        <dependency>
+            <groupId>com.maxmind.geoip2</groupId>
+            <artifactId>geoip2</artifactId>
+            <version>4.4.0</version>
+        </dependency>
+
 
 
     </dependencies>
