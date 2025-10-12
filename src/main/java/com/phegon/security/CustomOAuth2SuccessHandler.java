@@ -74,7 +74,8 @@ public class CustomOAuth2SuccessHandler implements AuthenticationSuccessHandler 
             String redirectUrl = "https://phegon.com/courses"
                     + "?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8)
                     + "&id=" + id
-                    + "&roles=" + URLEncoder.encode(roles, StandardCharsets.UTF_8);
+                    + "&roles=" + URLEncoder.encode(roles, StandardCharsets.UTF_8)
+                    + "&country=" + country;
 
             response.sendRedirect(redirectUrl);
         } else {
