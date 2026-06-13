@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Assessment Results - Phegon Launchpad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .score-card {
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+        }
+        .overall-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .performance-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .performance-excellent { background: #d4edda; color: #155724; }
+        .performance-good { background: #d1ecf1; color: #0c5460; }
+        .performance-average { background: #fff3cd; color: #856404; }
+        .performance-needs-improvement { background: #f8d7da; color: #721c24; }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin: 20px 0 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #667eea;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .category-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .category-card:hover {
+            transform: translateY(-3px);
+        }
+        .category-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        .category-name {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .category-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .encouragement {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        .next-steps {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+        }
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎯 Your Assessment Results</h1>
+        <p>Phegon Launchpad Tech Mentorship Program</p>
+    </div>
+
+    <div class="content">
+        <div class="greeting">
+            Hello <strong th:text="${name}">Student</strong>! 👋
+        </div>
+
+        <div class="score-card">
+            <div class="overall-score" th:text="${overallPercentage} + '%'">85%</div>
+            <div>
+                    <span class="performance-badge"
+                          th:classappend="${performanceLevel == 'Excellent' ? 'performance-excellent' :
+                                                performanceLevel == 'Good' ? 'performance-good' :
+                                                performanceLevel == 'Average' ? 'performance-average' :
+                                                'performance-needs-improvement'}"
+                          th:text="${performanceLevel}">Good</span>
+            </div>
+            <div style="margin-top: 10px; font-size: 14px; color: #666;">
+                Overall Score
+            </div>
+        </div>
+
+        <div class="section-title">📊 Category Breakdown</div>
+        <div class="category-grid">
+            <div class="category-card">
+                <div class="category-icon">🌐</div>
+                <div class="category-name">Web Development</div>
+                <div class="category-score" th:text="${webDevPercentage} + '%'">90%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${webDevPercentage} + '%; background: #667eea'"></div>
+                </div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🔢</div>
+                <div class="category-name">Mathematics</div>
+                <div class="category-score" th:text="${mathPercentage} + '%'">80%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${mathPercentage} + '%; background: #10b981'"></div>
+                </div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🧠</div>
+                <div class="category-name">Logical Reasoning</div>
+                <div class="category-score" th:text="${logicalPercentage} + '%'">85%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${logicalPercentage} + '%; background: #f59e0b'"></div>
+                </div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">📖</div>
+                <div class="category-name">English</div>
+                <div class="category-score" th:text="${englishPercentage} + '%'">88%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${englishPercentage} + '%; background: #ef4444'"></div>
+                </div>
+            </div>
+            <div class="category-card">
+                <div class="category-icon">🔄</div>
+                <div class="category-name">Mixed Assessment</div>
+                <div class="category-score" th:text="${mixedPercentage} + '%'">82%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width: ' + ${mixedPercentage} + '%; background: #8b5cf6'"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="encouragement">
+            <strong>💡 What this means:</strong>
+            <p th:text="${encouragementMessage}">Our team will reach out shortly to discuss next steps.</p>
+        </div>
+
+        <div class="next-steps">
+            <strong>📋 What happens next?</strong>
+            <ul style="margin: 10px 0 0 20px; padding: 0;">
+                <li>✅ Our team will review your results within 24 hours</li>
+                <li>✅ We'll contact you to discuss your personalized learning path</li>
+                <li>✅ You'll get access to recommended resources based on your score</li>
+                <li>✅ We'll help you choose the best track for your career goals</li>
+            </ul>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="text-align: center;">
+            <p style="margin-bottom: 10px;">Have questions before we reach out?</p>
+            <a href="https://wa.me/2348086154620" class="btn">💬 Chat with us on WhatsApp</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Phegon Labs. All rights reserved.</p>
+        <p>You received this email because you completed the Tech Readiness Assessment on Phegon Launchpad.</p>
+        <p>Lunchpad Mentorship | Transforming Tech Careers</p>
+    </div>
+</div>
+</body>
+</html>

@@ -41,7 +41,7 @@ public class SecurityFilter {
                     .cors(Customizer.withDefaults())
                     .exceptionHandling(ex ->
                             ex.accessDeniedHandler(customAccessDenialHandler).authenticationEntryPoint(customAuthenticationEntryPoint))
-                    .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/api/categories/**", "/api/courses/**", "/api/sections/**", "/api/lectures/**", "/api/reviews/**", "/api/payments/**", "/api/users/public/**", "/api/health/**", "/api/contact/**", "/upload-progress/**", "/topic/**", "/api/certificates/**", "/api/newsletter/**", "/api/location/**").permitAll()
+                    .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/api/categories/**", "/api/courses/**", "/api/sections/**", "/api/lectures/**", "/api/reviews/**", "/api/payments/**", "/api/users/public/**", "/api/health/**", "/api/contact/**", "/upload-progress/**", "/topic/**", "/api/certificates/**", "/api/newsletter/**", "/api/location/**", "/api/lunchpad/**").permitAll()
                             // Permit access to the OAuth2 login endpoints
                             .requestMatchers("/login/google").permitAll()
                             .anyRequest().authenticated())
