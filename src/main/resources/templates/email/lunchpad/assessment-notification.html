@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Assessment Submission</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .section {
+            margin-bottom: 25px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        .info-value {
+            color: #333;
+        }
+        .score-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .overall-score {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .score-text {
+            flex: 1;
+        }
+        .score-text h2 {
+            margin: 0 0 5px;
+            font-size: 20px;
+        }
+        .performance-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .performance-excellent {
+            background: #d4edda;
+            color: #155724;
+        }
+        .performance-good {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .performance-average {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .performance-needs-improvement {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .category-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .category-table th,
+        .category-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .category-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        .progress-bar {
+            width: 150px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .comments-box {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #f59e0b;
+            margin-top: 15px;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-web { background: #667eea; color: white; }
+        .badge-math { background: #10b981; color: white; }
+        .badge-logical { background: #f59e0b; color: white; }
+        .badge-english { background: #ef4444; color: white; }
+        .badge-mixed { background: #8b5cf6; color: white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📋 New Assessment Submission</h1>
+        <p>A candidate has completed the Tech Readiness Assessment</p>
+    </div>
+
+    <div class="content">
+        <!-- Candidate Information -->
+        <div class="section">
+            <div class="section-title">
+                <span>👤</span> Candidate Information
+            </div>
+            <div class="info-grid">
+                <div class="info-label">Full Name:</div>
+                <div class="info-value" th:text="${name}">John Doe</div>
+
+                <div class="info-label">Email:</div>
+                <div class="info-value" th:text="${email}">john@example.com</div>
+
+                <div class="info-label">WhatsApp:</div>
+                <div class="info-value" th:text="${whatsapp}">+2348086154620</div>
+
+                <div class="info-label">Selected Track:</div>
+                <div class="info-value">
+                    <span class="badge" style="background:#667eea;color:white;" th:text="${track}">Full-Stack Web Development</span>
+                </div>
+
+                <div class="info-label">Submitted At:</div>
+                <div class="info-value" th:text="${submittedAt}">2025-06-13 10:30:00</div>
+            </div>
+        </div>
+
+        <!-- Overall Score -->
+        <div class="section">
+            <div class="section-title">
+                <span>🎯</span> Overall Performance
+            </div>
+            <div class="overall-score">
+                <div class="score-circle" th:text="${overallPercentage} + '%'">85%</div>
+                <div class="score-text">
+                    <h2>Overall Score: <strong th:text="${overallPercentage} + '%'">85%</strong></h2>
+                    <div>
+                            <span class="performance-badge"
+                                  th:classappend="${performanceLevel == 'Excellent' ? 'performance-excellent' :
+                                                        performanceLevel == 'Good' ? 'performance-good' :
+                                                        performanceLevel == 'Average' ? 'performance-average' :
+                                                        'performance-needs-improvement'}"
+                                  th:text="${performanceLevel}">Good</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="section">
+            <div class="section-title">
+                <span>📊</span> Category Breakdown
+            </div>
+            <table class="category-table">
+                <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Score</th>
+                    <th>Performance</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>🌐 Web Development Basics</td>
+                    <td th:text="${webDevPercentage} + '%'">90%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" th:style="'width: ' + ${webDevPercentage} + '%; background: #667eea'"></div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>🔢 Basic Mathematics</td>
+                    <td th:text="${mathPercentage} + '%'">80%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" th:style="'width: ' + ${mathPercentage} + '%; background: #10b981'"></div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>🧠 Logical Reasoning</td>
+                    <td th:text="${logicalPercentage} + '%'">85%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" th:style="'width: ' + ${logicalPercentage} + '%; background: #f59e0b'"></div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>📖 Basic English</td>
+                    <td th:text="${englishPercentage} + '%'">88%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" th:style="'width: ' + ${englishPercentage} + '%; background: #ef4444'"></div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>🔄 Mixed Assessment</td>
+                    <td th:text="${mixedPercentage} + '%'">82%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" th:style="'width: ' + ${mixedPercentage} + '%; background: #8b5cf6'"></div>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Category Scores Details -->
+        <div class="section" th:if="${categoryScores != null}">
+            <div class="section-title">
+                <span>📈</span> Detailed Category Scores
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <div th:each="category : ${categoryScores}" style="flex: 1; min-width: 150px; background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center;">
+                    <div style="font-size: 24px; margin-bottom: 5px;">
+                        <span th:if="${category.name == 'Web Development Basics'}">🌐</span>
+                        <span th:if="${category.name == 'Basic Mathematics'}">🔢</span>
+                        <span th:if="${category.name == 'Logical Reasoning'}">🧠</span>
+                        <span th:if="${category.name == 'Basic English'}">📖</span>
+                        <span th:if="${category.name == 'Mixed Assessment'}">🔄</span>
+                    </div>
+                    <div style="font-size: 12px; color: #666;" th:text="${category.name}">Category</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #667eea;" th:text="${category.percentage} + '%'">85%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="section" th:if="${comments != 'No comments'}">
+            <div class="section-title">
+                <span>💬</span> Candidate Comments
+            </div>
+            <div class="comments-box">
+                <p th:text="${comments}" style="margin: 0;">No additional comments</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="text-align: center; margin-top: 20px;">
+            <a th:href="'mailto:' + ${email}" style="display: inline-block; background: #667eea; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;">
+                📧 Reply to Candidate
+            </a>
+            <a th:href="'https://wa.me/' + ${whatsapp}" style="display: inline-block; background: #25D366; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;">
+                💬 WhatsApp Candidate
+            </a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>This is an automated notification from Lunchpad Mentorship Platform.</p>
+        <p>Phegon Labs | Transforming Tech Careers</p>
+    </div>
+</div>
+</body>
+</html>
