@@ -182,6 +182,8 @@ public class LunchpadServiceImpl implements LunchpadService {
                 .name(candidate.getName())
                 .email(candidate.getEmail())
                 .whatsapp(candidate.getWhatsapp())
+                .hasInternet(candidate.getHasInternet())
+                .hasDevice(candidate.getHasDevice())
                 .track(candidate.getTrack())
                 .comments(candidate.getComments())
                 .overallPercentage(candidate.getOverallPercentage())
