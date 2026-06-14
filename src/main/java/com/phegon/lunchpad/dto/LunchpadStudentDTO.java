@@ -22,6 +22,10 @@ public class LunchpadStudentDTO {
 
     private String whatsapp;
 
+    private String hasInternet;
+
+    private String hasDevice;
+
     private String track;
 
     private String comments;

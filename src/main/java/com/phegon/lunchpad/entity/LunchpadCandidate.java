@@ -35,9 +35,9 @@ public class LunchpadCandidate {
     @Column(columnDefinition = "TEXT")
     private String comments;
 
-    private Boolean hasInternet;
+    private String hasInternet;
 
-    private Boolean hasDevice;
+    private String hasDevice;
 
     // Assessment Scores
     @Column(name = "overall_percentage", nullable = false)

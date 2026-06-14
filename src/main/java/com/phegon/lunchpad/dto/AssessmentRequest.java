@@ -27,11 +27,9 @@ public class AssessmentRequest {
 
     private String comments;
 
-    @NotNull(message = "Internet connection confirmation is required")
-    private Boolean hasInternet;
+    private String hasInternet;
 
-    @NotNull(message = "Device confirmation is required")
-    private Boolean hasDevice;
+    private String hasDevice;
 
     @Min(value = 0, message = "Overall percentage must be between 0 and 100")
     @Max(value = 100, message = "Overall percentage must be between 0 and 100")
