@@ -209,6 +209,30 @@
             </div>
         </div>
 
+
+
+        <!-- Basic Requirements Section -->
+        <div class="section">
+            <div class="section-title">
+                <span>💻</span> Technical Readiness
+            </div>
+            <div class="info-grid">
+                <div class="info-label">Internet:</div>
+                <div class="info-value">
+                    <span class="requirement-badge"
+                          th:classappend="${hasInternet == 'Yes' ? 'requirement-yes' : 'requirement-no'}"
+                          th:text="${hasInternet}"></span>
+                </div>
+
+                <div class="info-label">Computer:</div>
+                <div class="info-value">
+                    <span class="requirement-badge"
+                          th:classappend="${hasDevice == 'Yes' ? 'requirement-yes' : 'requirement-no'}"
+                          th:text="${hasDevice}"></span>
+                </div>
+            </div>
+        </div>
+
         <!-- Overall Score -->
         <div class="section">
             <div class="section-title">

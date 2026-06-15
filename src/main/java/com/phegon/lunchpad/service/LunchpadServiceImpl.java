@@ -215,6 +215,10 @@ public class LunchpadServiceImpl implements LunchpadService {
             templateVariables.put("comments", candidate.getComments() != null ? candidate.getComments() : "No comments");
             templateVariables.put("submittedAt", candidate.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
+            // Basic Requirements (Technical Readiness)
+            templateVariables.put("hasInternet", candidate.getHasInternet() != null ? candidate.getHasInternet() : "Not specified");
+            templateVariables.put("hasDevice", candidate.getHasDevice() != null ? candidate.getHasDevice() : "Not specified");
+
             // Scores
             templateVariables.put("overallPercentage", candidate.getOverallPercentage());
             templateVariables.put("webDevPercentage", candidate.getWebDevPercentage());
