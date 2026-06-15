@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.Year;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -277,6 +278,8 @@ public class LunchpadServiceImpl implements LunchpadService {
 
             templateVariables.put("categoryScores", categoryScores);
 
+            templateVariables.put("currentYear", Year.now().getValue());
+
             // Determine performance level
             String performanceLevel;
             if (candidate.getOverallPercentage() >= 80) {
@@ -305,7 +308,7 @@ public class LunchpadServiceImpl implements LunchpadService {
 
             NotificationDTO userEmail = NotificationDTO.builder()
                     .recipient(candidate.getEmail())
-                    .subject("Your Tech Readiness Assessment Results - Phegon Launchpad")
+                    .subject("Your Tech Readiness Assessment Results - Lunchpad")
                     .templateName("email/lunchpad/user-assessment-results")
                     .templateVariables(templateVariables)
                     .build();
