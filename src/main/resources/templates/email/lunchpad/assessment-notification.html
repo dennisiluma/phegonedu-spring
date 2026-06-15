@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>New Assessment Submission</title>
     <style>
         body {
@@ -67,19 +67,22 @@
         .info-value {
             color: #333;
         }
+
         .score-circle {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 80px;
-            height: 80px;
+            display: inline-block;
+            text-align: center;
+            width: 90px;
+            height: 90px;
+            line-height: 90px;
             border-radius: 50%;
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
-            margin-right: 15px;
+            margin-right: 20px;
+            vertical-align: middle;
         }
+
         .overall-score {
             display: flex;
             align-items: center;
@@ -188,21 +191,21 @@
             </div>
             <div class="info-grid">
                 <div class="info-label">Full Name:</div>
-                <div class="info-value" th:text="${name}">John Doe</div>
+                <div class="info-value" th:text="${name}"></div>
 
                 <div class="info-label">Email:</div>
-                <div class="info-value" th:text="${email}">john@example.com</div>
+                <div class="info-value" th:text="${email}"></div>
 
                 <div class="info-label">WhatsApp:</div>
-                <div class="info-value" th:text="${whatsapp}">+2348086154620</div>
+                <div class="info-value" th:text="${whatsapp}"></div>
 
                 <div class="info-label">Selected Track:</div>
                 <div class="info-value">
-                    <span class="badge" style="background:#667eea;color:white;" th:text="${track}">Full-Stack Web Development</span>
+                    <span class="badge" style="background:#667eea;color:white;" th:text="${track}"></span>
                 </div>
 
                 <div class="info-label">Submitted At:</div>
-                <div class="info-value" th:text="${submittedAt}">2025-06-13 10:30:00</div>
+                <div class="info-value" th:text="${submittedAt}"></div>
             </div>
         </div>
 
@@ -212,9 +215,9 @@
                 <span>🎯</span> Overall Performance
             </div>
             <div class="overall-score">
-                <div class="score-circle" th:text="${overallPercentage} + '%'">85%</div>
+                <div class="score-circle" th:text="${overallPercentage} + '%'"></div>
                 <div class="score-text">
-                    <h2>Overall Score: <strong th:text="${overallPercentage} + '%'">85%</strong></h2>
+                    <h2>Overall Score: <strong th:text="${overallPercentage} + '%'"></strong></h2>
                     <div>
                             <span class="performance-badge"
                                   th:classappend="${performanceLevel == 'Excellent' ? 'performance-excellent' :
@@ -243,46 +246,51 @@
                 <tbody>
                 <tr>
                     <td>🌐 Web Development Basics</td>
-                    <td th:text="${webDevPercentage} + '%'">90%</td>
+                    <td th:text="${webDevPercentage} + '%'"></td>
                     <td>
                         <div class="progress-bar">
-                            <div class="progress-fill" th:style="'width: ' + ${webDevPercentage} + '%; background: #667eea'"></div>
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${webDevPercentage} + '%; background: #667eea'"></div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td>🔢 Basic Mathematics</td>
-                    <td th:text="${mathPercentage} + '%'">80%</td>
+                    <td th:text="${mathPercentage} + '%'"></td>
                     <td>
                         <div class="progress-bar">
-                            <div class="progress-fill" th:style="'width: ' + ${mathPercentage} + '%; background: #10b981'"></div>
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${mathPercentage} + '%; background: #10b981'"></div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td>🧠 Logical Reasoning</td>
-                    <td th:text="${logicalPercentage} + '%'">85%</td>
+                    <td th:text="${logicalPercentage} + '%'"></td>
                     <td>
                         <div class="progress-bar">
-                            <div class="progress-fill" th:style="'width: ' + ${logicalPercentage} + '%; background: #f59e0b'"></div>
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${logicalPercentage} + '%; background: #f59e0b'"></div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td>📖 Basic English</td>
-                    <td th:text="${englishPercentage} + '%'">88%</td>
+                    <td th:text="${englishPercentage} + '%'"></td>
                     <td>
                         <div class="progress-bar">
-                            <div class="progress-fill" th:style="'width: ' + ${englishPercentage} + '%; background: #ef4444'"></div>
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${englishPercentage} + '%; background: #ef4444'"></div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td>🔄 Mixed Assessment</td>
-                    <td th:text="${mixedPercentage} + '%'">82%</td>
+                    <td th:text="${mixedPercentage} + '%'"></td>
                     <td>
                         <div class="progress-bar">
-                            <div class="progress-fill" th:style="'width: ' + ${mixedPercentage} + '%; background: #8b5cf6'"></div>
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${mixedPercentage} + '%; background: #8b5cf6'"></div>
                         </div>
                     </td>
                 </tr>
@@ -296,8 +304,10 @@
                 <span>📈</span> Detailed Category Scores
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <div th:each="category : ${categoryScores}" style="flex: 1; min-width: 150px; background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center;">
+                <div style="flex: 1; min-width: 150px; background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center;"
+                     th:each="category : ${categoryScores}">
                     <div style="font-size: 24px; margin-bottom: 5px;">
+                        <span th:if="${category.name == 'Basic Requirements'}">💻</span>
                         <span th:if="${category.name == 'Web Development Basics'}">🌐</span>
                         <span th:if="${category.name == 'Basic Mathematics'}">🔢</span>
                         <span th:if="${category.name == 'Logical Reasoning'}">🧠</span>
@@ -305,7 +315,9 @@
                         <span th:if="${category.name == 'Mixed Assessment'}">🔄</span>
                     </div>
                     <div style="font-size: 12px; color: #666;" th:text="${category.name}">Category</div>
-                    <div style="font-size: 20px; font-weight: bold; color: #667eea;" th:text="${category.percentage} + '%'">85%</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #667eea;"
+                         th:text="${category.percentage} + '%'">85%
+                    </div>
                 </div>
             </div>
         </div>
@@ -316,16 +328,18 @@
                 <span>💬</span> Candidate Comments
             </div>
             <div class="comments-box">
-                <p th:text="${comments}" style="margin: 0;">No additional comments</p>
+                <p style="margin: 0;" th:text="${comments}">No additional comments</p>
             </div>
         </div>
 
         <!-- Action Buttons -->
         <div style="text-align: center; margin-top: 20px;">
-            <a th:href="'mailto:' + ${email}" style="display: inline-block; background: #667eea; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;">
+            <a style="display: inline-block; background: #667eea; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;"
+               th:href="'mailto:' + ${email}">
                 📧 Reply to Candidate
             </a>
-            <a th:href="'https://wa.me/' + ${whatsapp}" style="display: inline-block; background: #25D366; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;">
+            <a style="display: inline-block; background: #25D366; color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; margin: 0 5px;"
+               th:href="'https://wa.me/' + ${whatsapp}">
                 💬 WhatsApp Candidate
             </a>
         </div>
