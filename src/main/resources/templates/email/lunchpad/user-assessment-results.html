@@ -164,7 +164,7 @@
 <div class="container">
     <div class="header">
         <h1>🎯 Your Assessment Results</h1>
-        <p>Phegon Launchpad Tech Mentorship Program</p>
+        <p>Lunchpad Software Development Program</p>
     </div>
 
     <div class="content">
@@ -192,7 +192,7 @@
             <div class="category-card">
                 <div class="category-icon">🌐</div>
                 <div class="category-name">Web Development</div>
-                <div class="category-score" th:text="${webDevPercentage} + '%'">90%</div>
+                <div class="category-score" th:text="${webDevPercentage} + '%'"></div>
                 <div class="progress-bar">
                     <div class="progress-fill" th:style="'width: ' + ${webDevPercentage} + '%; background: #667eea'"></div>
                 </div>
@@ -200,7 +200,7 @@
             <div class="category-card">
                 <div class="category-icon">🔢</div>
                 <div class="category-name">Mathematics</div>
-                <div class="category-score" th:text="${mathPercentage} + '%'">80%</div>
+                <div class="category-score" th:text="${mathPercentage} + '%'"></div>
                 <div class="progress-bar">
                     <div class="progress-fill" th:style="'width: ' + ${mathPercentage} + '%; background: #10b981'"></div>
                 </div>
@@ -208,7 +208,7 @@
             <div class="category-card">
                 <div class="category-icon">🧠</div>
                 <div class="category-name">Logical Reasoning</div>
-                <div class="category-score" th:text="${logicalPercentage} + '%'">85%</div>
+                <div class="category-score" th:text="${logicalPercentage} + '%'"></div>
                 <div class="progress-bar">
                     <div class="progress-fill" th:style="'width: ' + ${logicalPercentage} + '%; background: #f59e0b'"></div>
                 </div>
@@ -216,7 +216,7 @@
             <div class="category-card">
                 <div class="category-icon">📖</div>
                 <div class="category-name">English</div>
-                <div class="category-score" th:text="${englishPercentage} + '%'">88%</div>
+                <div class="category-score" th:text="${englishPercentage} + '%'"></div>
                 <div class="progress-bar">
                     <div class="progress-fill" th:style="'width: ' + ${englishPercentage} + '%; background: #ef4444'"></div>
                 </div>
@@ -224,7 +224,7 @@
             <div class="category-card">
                 <div class="category-icon">🔄</div>
                 <div class="category-name">Mixed Assessment</div>
-                <div class="category-score" th:text="${mixedPercentage} + '%'">82%</div>
+                <div class="category-score" th:text="${mixedPercentage} + '%'"></div>
                 <div class="progress-bar">
                     <div class="progress-fill" th:style="'width: ' + ${mixedPercentage} + '%; background: #8b5cf6'"></div>
                 </div>
@@ -239,9 +239,9 @@
         <div class="next-steps">
             <strong>📋 What happens next?</strong>
             <ul style="margin: 10px 0 0 20px; padding: 0;">
-                <li>✅ Our team will review your results within 24 hours</li>
+                <li>✅ Our team will review your results</li>
                 <li>✅ We'll contact you to discuss your personalized learning path</li>
-                <li>✅ You'll get access to recommended resources based on your score</li>
+                <li>✅ You'll get access to recommended resources</li>
                 <li>✅ We'll help you choose the best track for your career goals</li>
             </ul>
         </div>
@@ -253,12 +253,14 @@
             <a href="https://wa.me/2348086154620" class="btn">💬 Chat with us on WhatsApp</a>
         </div>
     </div>
-
+Ï
     <div class="footer">
-        <p>© 2025 Phegon Labs. All rights reserved.</p>
-        <p>You received this email because you completed the Tech Readiness Assessment on Phegon Launchpad.</p>
-        <p>Lunchpad Mentorship | Transforming Tech Careers</p>
+        <p>You received this email because you completed the Lunchpad Tech Readiness Assessment.</p>
+        <p>Lunchpad | Transforming Tech Careers</p>
+        <p>© <span th:text="${currentYear} ?: '2026'"></span> Lunchpad. All rights reserved.</p>
     </div>
+
+
 </div>
 </body>
 </html>
