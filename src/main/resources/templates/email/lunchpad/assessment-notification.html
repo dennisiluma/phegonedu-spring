@@ -322,29 +322,6 @@
             </table>
         </div>
 
-        <!-- Category Scores Details -->
-        <div class="section" th:if="${categoryScores != null}">
-            <div class="section-title">
-                <span>📈</span> Detailed Category Scores
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                <div style="flex: 1; min-width: 150px; background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center;"
-                     th:each="category : ${categoryScores}">
-                    <div style="font-size: 24px; margin-bottom: 5px;">
-                        <span th:if="${category.name == 'Basic Requirements'}">💻</span>
-                        <span th:if="${category.name == 'Web Development Basics'}">🌐</span>
-                        <span th:if="${category.name == 'Basic Mathematics'}">🔢</span>
-                        <span th:if="${category.name == 'Logical Reasoning'}">🧠</span>
-                        <span th:if="${category.name == 'Basic English'}">📖</span>
-                        <span th:if="${category.name == 'Mixed Assessment'}">🔄</span>
-                    </div>
-                    <div style="font-size: 12px; color: #666;" th:text="${category.name}">Category</div>
-                    <div style="font-size: 20px; font-weight: bold; color: #667eea;"
-                         th:text="${category.percentage} + '%'">85%
-                    </div>
-                </div>
-            </div>
-        </div>
 
         <!-- Comments -->
         <div class="section" th:if="${comments != 'No comments'}">
